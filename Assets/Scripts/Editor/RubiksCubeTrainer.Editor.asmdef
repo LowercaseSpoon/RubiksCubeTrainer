@@ -1,0 +1,21 @@
+{
+  "name": "RubiksCubeTrainer.Editor",
+  "rootNamespace": "RubiksCubeTrainer.Editor",
+  "references": [
+    "RubiksCubeTrainer.Core",
+    "RubiksCubeTrainer.Runtime",
+    "RubiksCubeTrainer.UI",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

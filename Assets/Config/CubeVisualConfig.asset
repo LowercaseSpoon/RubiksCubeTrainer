@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87ce26c201df149b082d49851eaa123e, type: 3}
+  m_Name: CubeVisualConfig
+  m_EditorClassIdentifier: RubiksCubeTrainer.Runtime::RubiksCubeTrainer.Runtime.CubeVisualConfig
+  BodyMaterial: {fileID: 2100000, guid: 92702b91611154ed592ae2769e4cbd05, type: 2}
+  ArrowMaterial: {fileID: 2100000, guid: bca1eabde8e5543999e71847f84f0908, type: 2}
+  LitStickers:
+  - {fileID: 2100000, guid: 60a917537367d437b86f88d28060b6cb, type: 2}
+  - {fileID: 2100000, guid: 06c536b6142e84b3fb2f248bef083ce8, type: 2}
+  - {fileID: 2100000, guid: f8407b34d06124efe89c009edfaab766, type: 2}
+  - {fileID: 2100000, guid: 18e51b33abe1f4c97a6903d78505b9fa, type: 2}
+  - {fileID: 2100000, guid: 25c9e36e0c46345bfbd2aafacf490112, type: 2}
+  - {fileID: 2100000, guid: 79c1aad6839084126bee60731cf4a3ae, type: 2}
+  DimStickers:
+  - {fileID: 2100000, guid: 9da9a46d828d84dfaa2fc636fd7e10ba, type: 2}
+  - {fileID: 2100000, guid: 101e94a48b28e4c5fbfb626b9919b2da, type: 2}
+  - {fileID: 2100000, guid: a7ce4220f955d43d6b2324d649f50414, type: 2}
+  - {fileID: 2100000, guid: 8a2cdb4730c6f4cf4aebbb17f3f3b739, type: 2}
+  - {fileID: 2100000, guid: 4bb78ebeae3ef40b88b50b6ea360c93e, type: 2}
+  - {fileID: 2100000, guid: 31e463a6d09a74e62929fb992a12a56c, type: 2}
+  FocusStickers:
+  - {fileID: 2100000, guid: dc103c52995364422b66f19c87e25f35, type: 2}
+  - {fileID: 2100000, guid: 116323608d6574c96a108a782f4eba6e, type: 2}
+  - {fileID: 2100000, guid: 19e4c72a33e35471fb1702c5f9d05847, type: 2}
+  - {fileID: 2100000, guid: 665c98cb8d284450dbbcce4787f2b4ee, type: 2}
+  - {fileID: 2100000, guid: a12de37359de040018f77ce8b194fd85, type: 2}
+  - {fileID: 2100000, guid: 98b0205d95426431c80f2da7baa0c127, type: 2}
+  CubieSpacing: 1
+  CubieBodySize: 0.94
+  StickerSize: 0.82
+  StickerFocusSize: 0.86
+  StickerOffset: 0.476
+  StickerFocusOffset: 0.484
+  QuarterTurnDuration: 0.16
+  DoubleTurnDuration: 0.24

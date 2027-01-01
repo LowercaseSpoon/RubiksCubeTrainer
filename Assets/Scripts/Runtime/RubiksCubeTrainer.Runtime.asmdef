@@ -1,0 +1,17 @@
+{
+  "name": "RubiksCubeTrainer.Runtime",
+  "rootNamespace": "RubiksCubeTrainer.Runtime",
+  "references": [
+    "RubiksCubeTrainer.Core",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
