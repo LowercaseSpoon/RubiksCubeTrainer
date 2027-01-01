@@ -9,11 +9,30 @@ namespace RubiksCubeTrainer.UI
         public UIDocument UiDocument;
         public AppBootstrap Bootstrap;
 
-        private MovePadController _movePad;
+        private PlaygroundScreen _playground;
 
         private void OnEnable()
         {
             BuildUi();
+            if (Bootstrap != null)
+            {
+                Bootstrap.InitializeIfNeeded();
+                Bootstrap.OnStateChanged += RefreshAll;
+                RefreshAll();
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (Bootstrap != null)
+            {
+                Bootstrap.OnStateChanged -= RefreshAll;
+            }
+        }
+
+        private void Update()
+        {
+            _playground?.UpdateTimerOnly();
         }
 
         private void BuildUi()
@@ -27,37 +46,18 @@ namespace RubiksCubeTrainer.UI
             root.Clear();
             root.pickingMode = PickingMode.Ignore;
             root.style.flexGrow = 1f;
-            root.style.flexDirection = FlexDirection.Column;
-            root.style.justifyContent = Justify.SpaceBetween;
             root.style.paddingLeft = 10f;
             root.style.paddingRight = 10f;
             root.style.paddingTop = 12f;
             root.style.paddingBottom = 12f;
 
-            // Header bar (compact, non-blocking for 3D cube center area)
-            var header = new VisualElement { name = "stage1-header" };
-            header.style.flexDirection = FlexDirection.Row;
-            header.style.justifyContent = Justify.SpaceBetween;
-            header.style.alignItems = Align.Center;
-            Theme.ApplyCard(header);
+            _playground = new PlaygroundScreen(Bootstrap);
+            root.Add(_playground.Root);
+        }
 
-            header.Add(Theme.CreateLabel("3x3 Cube Trainer", "lbl-title", 18f, true));
-
-            Button resetViewBtn = Theme.CreateButton("Reset View", "btn-reset-view", Theme.SurfaceButtonAccent, 38f);
-            resetViewBtn.clicked += () => Bootstrap?.ResetView();
-            header.Add(resetViewBtn);
-            root.Add(header);
-
-            // Transparent center spacer so pointer/touch reaches the 3D cube orbit controller.
-            var spacer = new VisualElement { name = "cube-viewport-spacer" };
-            spacer.style.flexGrow = 1f;
-            spacer.pickingMode = PickingMode.Ignore;
-            root.Add(spacer);
-
-            // Bottom move pad (18 outer-layer buttons).
-            _movePad = new MovePadController();
-            _movePad.OnMovePressed += move => Bootstrap?.RequestMove(move);
-            root.Add(_movePad.Root);
+        private void RefreshAll()
+        {
+            _playground?.Refresh();
         }
     }
 }
