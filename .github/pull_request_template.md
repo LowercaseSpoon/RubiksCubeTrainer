@@ -1,48 +1,52 @@
 ## Summary
 
-Created a brand-new Unity **6000.6.7f1** mobile-first 3×3 Rubik's Cube learning app at `/Users/EDDY/projects/RubiksCubeTrainer` on branch `feat/rubiks-cube-learning-app` (leaving `/Users/EDDY/projects/RubiksCube` untouched), completing all five build stages sequentially: (1) 3D cube, 18 outer-layer controls, move queue & camera; (2) Playground with scrambling, auto-timer, atomic local JSON save & history; (3) Learn Algorithms — Beginner 7-stage LBL with highlights, 3D turn arrows, off-path recovery, contextual extra controls & fail-closed YouTube gate; (4) mathematically verified CFOP library (41 F2L + 57 OLL + 21 PLL); and (5) Onboarding, personalization, Main Menu, Settings & safe-area portrait layout.
+Follow-up branch `feat/mobile-layout-and-support` (branched off `feat/rubiks-cube-learning-app` @ `a251d9c`) to make the 3×3 Rubik's Cube learning app responsive on both **mobile portrait** and **desktop/Editor landscape** viewports without overlapping the cube, fix 3D hint arrow clipping, add **Hide/Show** menu collapse and explicit **Zoom `-`/`+`** controls, and add Android/iOS build entry points ahead of the Android build.
 
 ## Changes
 
-- **Stage 1 (`754120a`):** Unity 6 URP blank project scaffold (`.gitignore`, offline `manifest.json` with `com.unity.inputsystem: 1.20.1` and `com.unity.test-framework: 1.8.0`), `Core/CubeModel/` (`CubeMath`, `FaceColor`/`CubeColorPalette` using physically valid Western WCA `Yellow=U, White=D, Green=F, Blue=B, Orange=R, Red=L`, `MoveDefinition`/`MoveNotationParser`, center-relative `CubeState`), `Runtime/CubeView/` (`CubeVisualConfig`, procedural 26-cubie/54-sticker `CubeView`), `Runtime/Input/` (`ICameraInputSource`, `InputSystemCameraSource`, `OrbitCameraController`), pure C# UI Toolkit `MovePadController` (18 outer buttons), `Editor/SceneBuilder.cs` (20 explicit URP materials, `PanelSettings`, `MainScene.unity`), `Editor/BuildScript.cs`, zero-NuGet `.NET 8` `tests/CoreTests/`, and EditMode parity tests.
-- **Stage 2 (`b6d9ad2`):** `ScrambleGenerator` (≥20 outer-18 non-trivial moves), `PlaygroundSession` (`Idle/Scrambled/Running/Solved`), `StatsCalculator`, `SaveDataDtos`/`SaveRepository` (flat `JsonUtility` DTOs, `schemaVersion=1`, 1 MB read cap, 500-record cap, max-3 `.corrupt.<utc>.bak` backups, atomic `.tmp` write, recovery banner, zero `System.Threading`), `LocalFileStore`, `UnityJsonSerializer`, `PlaygroundScreen`, `HistoryPanel`, and `JsonUtilityParityTests`.
-- **Stage 3 (`9032f99`):** `AlgorithmDtos`, `GoalPredicates` (7 canonical LBL stages + CFOP), `HighlightMasks`, `AlgorithmCatalog`, `UrlAllowlistPolicy` (empty fail-closed verified allowlist, strict HTTPS reconstruction), `LearnSession` (off-path stack cap 100, manual inverse pop, Undo off-path first, sticky `usedHint`, goal wins), `TurnArrowView`, `ExternalLinkHandler` (sole `Application.OpenURL` gate), `CatalogLoader`, `Assets/Resources/Algorithms/beginner.json` (10 walkthroughs), and `LearnScreen` (contextual `x/y/z`/`M`/wide buttons).
-- **Stage 4 (`a530757`):** Independent Python 3.15 verifier/generator `Scripts/verify_cfop.py` and verified `Assets/Resources/Algorithms/{f2l,oll,pll}.json` (41 F2L covering all 41 canonical FR buckets, 57 OLL unique 21-sticker masks, 21 PLL unique patterns with strict zero trailing AUF), plus `tests/CoreTests/Stage4Tests.cs`.
-- **Stage 5 (`68bb18f`):** `OnboardingPolicy`, `SafeAreaHelper`, `OnboardingScreen`, `MainMenuScreen`, `SettingsScreen` (with 2-step `Reset Local Data` confirmation), `AppUiController` screen router, `Assets/Tests/EditMode/Stage5LayoutAndSecurityTests.cs`, `Assets/Tests/PlayMode/AppSmokeTests.cs`, and `README.md`.
-- **Review fixes (`b69913a`, `2b8d27f`):** Double-sided `ArrowUnlit.mat` (`_Cull: 0`) + flipped CW/180° winding in `TurnArrowView`; scaled `Screen.safeArea` conversion into panel units with `_lastPanelSize` tracking in `AppUiController`; fixed `beg-01-white-cross-flip` description to `R' F' U R`; stripped `com.unity.analytics`, `com.unity.purchasing`, `com.unity.modules.unityanalytics`, and `BillingMode.json` and reset all `UnityConnectSettings.asset` flags to `0`; paused timers & hid stale visuals on catalog/menu navigation; hardened `UrlAllowlistPolicy`, `LocalFileStore`, `SaveRepository`, and `CatalogLoader`; fixed 4 F2L metadata labels & added `--check` to `Scripts/verify_cfop.py`.
-- **QA fixes (`b50eeb4`):** `CubeView.CancelAnimationAndClearQueue()` on all mode/screen transitions; `CubeView.ClearPendingQueue()` on solve/completion; `LearnSession.OffPathOverflowed` recovery hint past depth 100 (with safe `QuarterTurns != 0` / null-mask guards); `SaveRepository` preference allowlists & `.tmp` cleanup on reset; `StatsCalculator` `elapsedMs` overflow clamp.
+- **`d0196f7` — Responsive portrait/landscape layout, camera framing, mobile build scripts:**
+  - `Assets/Scripts/UI/AppUiController.cs`, `PlaygroundScreen.cs`, `LearnScreen.cs`, `MovePadController.cs`: switch cleanly between **portrait** (compact top bar + open center cube + 3×6 bottom pad) and **landscape** (left compact rail + unobstructed center cube + right 6×3 move pad rail).
+  - `Assets/Scripts/UI/Screens/LearnScreen.cs`: fixed `00:00.00` overlap with `flexShrink: 0`, collapsed case description behind a **Tip** toggle, tightened action buttons (`Hint` / `Undo` / `Reset` / `Stats`), and fixed `1 move` vs `2 moves` pluralization.
+  - `Assets/Scripts/UI/Screens/{OnboardingScreen,MainMenuScreen,SettingsScreen}.cs`: wrapped cards in `ScrollView` so nothing clips in short windows.
+  - `Assets/Scripts/Runtime/Input/OrbitCameraController.cs`: added `ResetViewForAspect(bool isLandscape)` and guarded orientation-only resets in `AppUiController` so orbits aren't reset on safe-area wobbles.
+  - `Assets/Scripts/Editor/SceneBuilder.cs`: set `PanelSettings.screenMatchMode = PanelScreenMatchMode.Expand`.
+  - `Assets/Scripts/Editor/MobileBuildScript.cs` (+ `.meta`): added `BuildAndroidApk` and `BuildIosXcode` entry points with clear errors when Unity Hub PlaybackEngine modules aren't installed.
+  - `README.md`: documented mobile build setup (`Xcode 26.2` + Android SDK/NDK already present; Unity Hub `6000.6.7f1` Android/iOS modules needed for exports).
+- **`4d066cb` — Hide/show hint menu, zoom `-`/`+` buttons, non-clipping double-chevron arrows:**
+  - `Assets/Scripts/Runtime/CubeView/TurnArrowView.cs`: raised arrow radius from `1.85` (clipped cube corner at `2.0987`) to **`2.38`** (`2.65` for `x/y/z` rotations), trimmed ribbon/arrowhead widths (`ribbon min = 2.30`, `arrowhead min = 2.20`), and added a **double chevron arrowhead** for `180°` double moves (`U2`, `R2`, `F2`, etc.).
+  - `Assets/Scripts/UI/Screens/{LearnScreen,PlaygroundScreen}.cs` & `AppBootstrap.cs` & `OrbitCameraController.cs`: added **`Hide` / `Show`** collapse button (reduces card to a slim strip), explicit **`-` / `+`** zoom buttons beside `View`, widened `MaxDistance` to `18.0`, and adjusted default distances (`11.2` landscape / `12.6` portrait).
+  - `Assets/Scripts/UI/Controls/MovePadController.cs`: adjusted landscape rail width (`216 px`), `minWidth: 0`, and button padding/margins to eliminate right-edge clipping on `U2/D2/R2/L2/F2/B2`.
+  - `Assets/Tests/EditMode/Stage5LayoutAndSecurityTests.cs`: added arrow vertex clearance assertion (`>= 2.18` from turn axis across 15 move types).
 
 ## Results
 
-- `python3 Scripts/verify_cfop.py --check` (`/tmp/rc_cfop_check.log`): **PASS** — `F2L=41, OLL=57, PLL=21`, 0 errors (read-only parity check confirmed on-disk JSON matches 119/119).
-- `.NET 8.0.318` `CoreTests` (`/tmp/rc_coretests.log`, zero NuGet, at `b50eeb4`): **PASS** — **16/16 passed**, 0 warnings, 0 errors.
-- Unity `EditMode` (`/tmp/rc_sa_editmode.xml`, last run at `2b8d27f`): **14/14 passed**, 0 failed (`0.213s`). Post-`b50eeb4` re-run: **NOT RUN** (Unity Editor PID 79584 open).
-- Unity `PlayMode` (`/tmp/rc_sa_playmode.xml`, last run at `2b8d27f`): **2/2 passed**, 0 failed (`0.070s`). Post-`b50eeb4` re-run: **NOT RUN** (Unity Editor PID 79584 open).
-- Mac Standalone build (`BuildScript.BuildMacStandalone`, `/tmp/rc_sa_mac.log`, last run at `2b8d27f`): **PASS** — `78,398,165 bytes`, 0 CS/shader errors. Post-`b50eeb4` re-run: **NOT RUN** (Unity Editor PID 79584 open).
-- Static hygiene & invariants: **PASS** — zero network/PII/telemetry/`System.Threading`/`MaterialPropertyBlock`/runtime `Shader.Find`/NuGet; sole `Application.OpenURL` in `ExternalLinkHandler.cs:27`; `Core` has `noEngineReferences: true`; `113` unique `.meta` GUIDs (0 missing, 0 orphans, 0 duplicates); sibling `/Users/EDDY/projects/RubiksCube` checksums byte-for-byte identical (`diff`: `5eef21ce...`, `status`: `08a2654e...`).
-- Android/iOS binary builds & device runs: **NOT RUN** (only `MacStandaloneSupport` and `WebGLSupport` installed).
-- WebGL build & browser runtime: **NOT RUN**.
+- **`CoreTests` (`.NET 8.0.318`, zero NuGet):** **PASS** — `16/16 passed`, 0 warnings, 0 errors.
+- **`python3 Scripts/verify_cfop.py --check`:** **PASS** — `F2L=41, OLL=57, PLL=21`, 0 errors.
+- **Arrow clearance math check:** **PASS** — `cube_corner=2.0987`, `ribbon_min=2.3000`, `head_min=2.2000`, `rot_head_min=2.4700`.
+- **Interactive Unity Editor check (user-verified on `4d066cb`):** **PASS** — confirmed working cleanly in Play mode.
+- **Unity batchmode `EditMode` / `PlayMode` / `BuildMacStandalone` re-run on `4d066cb`:** **NOT RUN** (Unity Editor PID `79584` held the project open; last batchmode run was at `2b8d27f`: EditMode `14/14`, PlayMode `2/2`, Mac build `78.4 MB`).
+- **Android APK / iOS Xcode builds:** **NOT RUN** (Unity Hub `6000.6.7f1` Android & iOS Build Support modules not yet installed; Android build is next).
 
 ## Review
 
-- **Round 1 findings (all fixed):** (1) `TurnArrowView` / `ArrowUnlit.mat` backface culling on CW/180° arrows; (2) `SafeAreaHelper` raw px vs `ScaleWithScreenSize` panel units + frame-0 `_lastPanelSize` re-apply; (3) `beginner.json` `beg-01-white-cross-flip` description mismatch; (4) auto-added Unity analytics/purchasing packages & `UnityConnectSettings.asset` flags; (5) timer pause & stale arrow hide on navigation; (6) `UrlAllowlistPolicy` `\A...\z` + `%2f`/`%2e`/`\` hardening, `LocalFileStore.Resolve` canonical containment, `SaveRepository` length clamps, `CatalogLoader` all-4-sets error aggregation.
-- **Final unanimous verdicts:** Implementer A (`APPROVE`), Implementer B (`AGREE`), Correctness Reviewer (`APPROVE`), Security Reviewer (`APPROVE`), Maintainability Reviewer (`APPROVE`).
-- **Residual non-blocking notes:** Unused `GoalPredicates.IsF2LSlotSolved` and legacy `OnboardingPolicy` aliases; minor UI helper duplication; `PlatformNotSupportedException` fallback in `LocalFileStore.WriteAtomic` deletes before move; no `PlayMode` test driving full `AppUiController` screen transitions.
+- Built directly on top of the approved base branch `feat/rubiks-cube-learning-app` (`a251d9c`, unanimous `APPROVE` across Implementer A, Implementer B, Correctness, Security, and Maintainability).
+- No changes to Core cube algebra, CFOP catalogs, persistence safety, or the fail-closed empty YouTube allowlist.
+- `Assets/Scripts/Editor/MobileBuildScript.cs.meta` committed to preserve 100% `.meta` completeness.
 
 ## QA
 
-- **Test Plan QA:** `PASS WITH NOT-RUN MANUAL ITEMS` (zero blocking failures; `CoreTests` 16/16 + `verify_cfop.py --check` green at `b50eeb4`; post-`b50eeb4` Unity rerun & mobile/WebGL/manual GUI marked NOT RUN).
-- **Exploratory QA:** Round 1 `FAIL` (queued moves leaking across mode/screen switches, post-solve queued moves mutating cube, silent off-path truncation past depth 100) → fixed in `b50eeb4` → Round 2 `PASS WITH NOT-RUN`.
-- **Regression QA:** `PASS WITH NOT-RUN` (zero regressions; sibling repo immutability, `.meta`/GUIDs, offline/zero-telemetry/NuGet invariants all verified).
-- **Non-blocking notes carried forward:** `OnboardingScreen` does not render the corrupt-save banner until reaching `MainMenuScreen`/`PlaygroundScreen`; Playground `Menu` pauses timer rather than discarding (`Reset` discards); WebGL persistence needs a `.jslib` `FS.syncfs` bridge before shipping WebGL; `{}` missing `schemaVersion` defaults to `1`; `Time.unscaledDeltaTime` resume spike; unstaged `Assets/Scenes/MainScene.unity` fileID-only churn from the last Mac build.
+- User manually verified the updated responsive layout, `Hide`/`Show` toggle, `-`/`+` zoom buttons, and outer double-chevron arrows in Unity Play mode.
+- Remaining automated/platform checks before mobile release:
+  - Close Unity Editor and run `SceneBuilder.BuildAll` (to regenerate `PanelSettings.asset` in `Expand` mode), `EditMode`, and `PlayMode` (including the new arrow-clearance test).
+  - Install Unity Hub `6000.6.7f1` **Android Build Support** (and **iOS Build Support**) and run `MobileBuildScript.BuildAndroidApk`.
+  - Verify touch/pinch feel and notched safe-area layout on a real Android/iOS device or emulator.
 
 ## Release recommendation
 
-**Ready with recorded risks.** All five stages, review fixes, and QA bug fixes are complete and committed locally on `feat/rubiks-cube-learning-app` with zero known blocking defects. Recorded risks before shipping to end users:
-1. Close the open Unity Editor (PID 79584) and re-run Unity `EditMode`, `PlayMode`, and `BuildMacStandalone` once to certify `b50eeb4` directly.
-2. Install Unity `Android` and `iOS` PlaybackEngines to build and verify on real devices (touch/pinch feel, notched safe-area rendering, double-sided arrow visuals).
-3. Add an Emscripten `FS.syncfs` `.jslib` bridge if shipping the WebGL target.
-4. YouTube walkthrough links are intentionally hidden (`UrlAllowlistPolicy.Default` is empty) until human-verified video IDs are supplied.
+**Ready with recorded risks** for merging into the next Android-build milestone:
+1. Batchmode Unity `EditMode`/`PlayMode` and `PanelSettings.asset` (`Expand` mode) regeneration remain pending closing Unity Editor.
+2. Android APK build/device verification is the immediate next step once Unity's Android Build Support module is installed.
+3. Unstaged `Assets/Scenes/MainScene.unity` fileID-only churn from the prior Mac build was intentionally left uncommitted.
 
 ## How to test
 
@@ -52,11 +56,11 @@ DOTNET="/Applications/Unity/Hub/Editor/6000.6.7f1/Unity.app/Contents/Resources/S
 "$DOTNET" build tests/CoreTests/CoreTests.csproj --configfile tests/CoreTests/NuGet.Config
 "$DOTNET" run --project tests/CoreTests/CoreTests.csproj --no-build
 
-# Close Unity Editor first, then:
+# After closing Unity Editor:
 UNITY="/Applications/Unity/Hub/Editor/6000.6.7f1/Unity.app/Contents/MacOS/Unity"
+"$UNITY" -batchmode -quit -nographics -projectPath . -executeMethod RubiksCubeTrainer.Editor.SceneBuilder.BuildAll -logFile /tmp/scene.log
 "$UNITY" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults /tmp/editmode.xml -logFile /tmp/editmode.log
 "$UNITY" -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults /tmp/playmode.xml -logFile /tmp/playmode.log
-"$UNITY" -batchmode -quit -nographics -projectPath . -executeMethod RubiksCubeTrainer.Editor.BuildScript.BuildMacStandalone -logFile /tmp/mac.log
+# Next step (after installing Android Build Support module):
+"$UNITY" -batchmode -quit -nographics -projectPath . -executeMethod RubiksCubeTrainer.Editor.MobileBuildScript.BuildAndroidApk -logFile /tmp/android.log
 ```
-
-Expected: `verify_cfop.py --check` exits 0 (`F2L=41, OLL=57, PLL=21`); `CoreTests` 16/16 passed; `EditMode` 14/14 passed; `PlayMode` 2/2 passed; Mac build succeeds (~78 MB) with zero CS/shader errors.
