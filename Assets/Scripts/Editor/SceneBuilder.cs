@@ -199,8 +199,8 @@ namespace RubiksCubeTrainer.Editor
             ps.themeStyleSheet = theme;
             ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             ps.referenceResolution = new Vector2Int(390, 844);
-            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            ps.match = 0.5f;
+            // Expand ensures generous logical space on both tall phones and wide landscape Game Views.
+            ps.screenMatchMode = PanelScreenMatchMode.Expand;
             EditorUtility.SetDirty(ps);
             return ps;
         }

@@ -11,13 +11,13 @@ namespace RubiksCubeTrainer.Runtime
     {
         public float DefaultYaw = -34f;
         public float DefaultPitch = 26f;
-        public float DefaultDistance = 8.2f;
-        public Vector3 DefaultPanOffset = new Vector3(0f, -0.35f, 0f);
+        public float DefaultDistance = 11.2f;
+        public Vector3 DefaultPanOffset = new Vector3(0f, -0.1f, 0f);
 
         public float MinPitch = -80f;
         public float MaxPitch = 80f;
         public float MinDistance = 4.6f;
-        public float MaxDistance = 14.0f;
+        public float MaxDistance = 18.0f;
         public float MaxPanRadius = 1.6f;
         public float OrbitSensitivity = 0.25f;
         public float PanSensitivity = 0.006f;
@@ -83,12 +83,27 @@ namespace RubiksCubeTrainer.Runtime
             ApplyTransform();
         }
 
+        public void ZoomBy(float zoomInDelta)
+        {
+            _distance = Mathf.Clamp(_distance - zoomInDelta, MinDistance, MaxDistance);
+            ApplyTransform();
+        }
+
         public void ResetView()
         {
             _yaw = DefaultYaw;
             _pitch = DefaultPitch;
             _distance = DefaultDistance;
             _panOffset = DefaultPanOffset;
+            ApplyTransform();
+        }
+
+        public void ResetViewForAspect(bool isLandscape)
+        {
+            _yaw = DefaultYaw;
+            _pitch = DefaultPitch;
+            _distance = isLandscape ? 11.2f : 12.6f;
+            _panOffset = isLandscape ? Vector3.zero : new Vector3(0f, -0.2f, 0f);
             ApplyTransform();
         }
 

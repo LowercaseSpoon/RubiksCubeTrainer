@@ -244,7 +244,17 @@ namespace RubiksCubeTrainer.Runtime
 
         public void ResetView()
         {
-            OrbitCamera?.ResetView();
+            OrbitCamera?.ResetViewForAspect(Screen.width > Screen.height);
+        }
+
+        public void ZoomIn()
+        {
+            OrbitCamera?.ZoomBy(1.25f);
+        }
+
+        public void ZoomOut()
+        {
+            OrbitCamera?.ZoomBy(-1.25f);
         }
 
         private void UpdateLearnVisuals()

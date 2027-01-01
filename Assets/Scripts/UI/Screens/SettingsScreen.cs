@@ -111,7 +111,10 @@ namespace RubiksCubeTrainer.UI
             _resetConfirmRow.Add(confirmResetBtn);
             card.Add(_resetConfirmRow);
 
-            Root.Add(card);
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.style.flexGrow = 1f;
+            scroll.Add(card);
+            Root.Add(scroll);
         }
 
         public void Refresh()

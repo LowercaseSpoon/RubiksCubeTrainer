@@ -29,6 +29,8 @@ namespace RubiksCubeTrainer.UI
         private int _lastW;
         private int _lastH;
         private Vector2 _lastPanelSize;
+        private bool _hasLayoutOrientation;
+        private bool _lastIsLandscape;
 
         public AppScreen ActiveScreen => _activeScreen;
 
@@ -56,12 +58,14 @@ namespace RubiksCubeTrainer.UI
         private void Update()
         {
             Vector2 panelSize = GetCurrentPanelSize();
+            bool isLandscape = Screen.width > Screen.height;
             if (Screen.safeArea != _lastSafeArea ||
                 Screen.width != _lastW ||
                 Screen.height != _lastH ||
-                panelSize != _lastPanelSize)
+                panelSize != _lastPanelSize ||
+                isLandscape != _lastIsLandscape)
             {
-                ApplySafeArea();
+                ApplyResponsiveLayout(isLandscape);
             }
 
             if (_activeScreen == AppScreen.Playground)
@@ -118,6 +122,8 @@ namespace RubiksCubeTrainer.UI
             root.Add(_playground.Root);
             root.Add(_learn.Root);
             root.Add(_settings.Root);
+
+            ApplyResponsiveLayout(Screen.width > Screen.height);
         }
 
         public void ShowScreen(AppScreen screen)
@@ -157,6 +163,20 @@ namespace RubiksCubeTrainer.UI
                 return panel.visualTree.layout.size;
             }
             return Vector2.zero;
+        }
+
+        private void ApplyResponsiveLayout(bool isLandscape)
+        {
+            bool orientationChanged = !_hasLayoutOrientation || _lastIsLandscape != isLandscape;
+            _hasLayoutOrientation = true;
+            _lastIsLandscape = isLandscape;
+            ApplySafeArea();
+            _playground?.SetLayoutMode(isLandscape);
+            _learn?.SetLayoutMode(isLandscape);
+            if (orientationChanged)
+            {
+                Bootstrap?.OrbitCamera?.ResetViewForAspect(isLandscape);
+            }
         }
 
         private void ApplySafeArea()

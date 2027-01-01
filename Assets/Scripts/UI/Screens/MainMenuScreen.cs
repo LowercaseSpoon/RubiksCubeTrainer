@@ -90,7 +90,10 @@ namespace RubiksCubeTrainer.UI
             _summaryLabel = Theme.CreateLabel("No solves yet", "lbl-menu-summary", 13f, false, Theme.TextSecondary);
             card.Add(_summaryLabel);
 
-            Root.Add(card);
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.style.flexGrow = 1f;
+            scroll.Add(card);
+            Root.Add(scroll);
         }
 
         public void Refresh()
