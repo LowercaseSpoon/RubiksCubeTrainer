@@ -9,6 +9,7 @@ namespace RubiksCubeTrainer.UI
     {
         public readonly VisualElement Root;
         private readonly AppBootstrap _bootstrap;
+        private readonly VisualElement _topArea;
         private readonly Label _timerLabel;
         private readonly Label _movesLabel;
         private readonly Label _scrambleLabel;
@@ -17,7 +18,9 @@ namespace RubiksCubeTrainer.UI
         private readonly Label _recoveryLabel;
         private readonly HistoryPanel _historyPanel;
         private readonly MovePadController _movePad;
+        private readonly VisualElement _btnRow;
         private bool _historyOpen;
+        private bool _isLandscape;
 
         public event System.Action OnBackToMenu;
 
@@ -31,16 +34,16 @@ namespace RubiksCubeTrainer.UI
             Root.style.justifyContent = Justify.SpaceBetween;
             Root.pickingMode = PickingMode.Ignore;
 
-            // Top container (header + recovery banner + scramble + history drawer)
-            var topArea = new VisualElement { name = "playground-top" };
-            topArea.style.flexDirection = FlexDirection.Column;
-            topArea.pickingMode = PickingMode.Ignore;
+            _topArea = new VisualElement { name = "playground-top" };
+            _topArea.style.flexDirection = FlexDirection.Column;
+            _topArea.style.flexShrink = 0f;
+            _topArea.pickingMode = PickingMode.Ignore;
 
-            // Recovery banner (hidden unless corrupt save occurred)
             _recoveryBanner = new VisualElement { name = "recovery-banner" };
             _recoveryBanner.style.flexDirection = FlexDirection.Row;
             _recoveryBanner.style.justifyContent = Justify.SpaceBetween;
             _recoveryBanner.style.alignItems = Align.Center;
+            _recoveryBanner.style.flexShrink = 0f;
             _recoveryBanner.style.backgroundColor = Theme.SurfaceBannerWarn;
             _recoveryBanner.style.borderTopLeftRadius = Theme.RadiusSm;
             _recoveryBanner.style.borderTopRightRadius = Theme.RadiusSm;
@@ -50,7 +53,7 @@ namespace RubiksCubeTrainer.UI
             _recoveryBanner.style.paddingRight = 6f;
             _recoveryBanner.style.paddingTop = 4f;
             _recoveryBanner.style.paddingBottom = 4f;
-            _recoveryBanner.style.marginBottom = 6f;
+            _recoveryBanner.style.marginBottom = 4f;
             _recoveryBanner.style.display = DisplayStyle.None;
 
             _recoveryLabel = Theme.CreateLabel(string.Empty, "lbl-recovery-msg", 12f, true, Theme.TextPrimary);
@@ -59,24 +62,29 @@ namespace RubiksCubeTrainer.UI
             dismissBtn.clicked += () => _bootstrap?.DismissRecoveryBanner();
             _recoveryBanner.Add(_recoveryLabel);
             _recoveryBanner.Add(dismissBtn);
-            topArea.Add(_recoveryBanner);
+            _topArea.Add(_recoveryBanner);
 
-            // Header bar with timer + moves + status
             var header = new VisualElement { name = "playground-header" };
             header.style.flexDirection = FlexDirection.Column;
+            header.style.flexShrink = 0f;
             Theme.ApplyCard(header);
+            header.style.paddingTop = 6f;
+            header.style.paddingBottom = 6f;
 
             var topRow = new VisualElement();
             topRow.style.flexDirection = FlexDirection.Row;
             topRow.style.justifyContent = Justify.SpaceBetween;
             topRow.style.alignItems = Align.Center;
+            topRow.style.flexShrink = 0f;
 
-            _timerLabel = Theme.CreateLabel("00:00.00", "lbl-timer", 24f, true);
-            _movesLabel = Theme.CreateLabel("0 moves", "lbl-moves", 13f, false, Theme.TextSecondary);
+            _timerLabel = Theme.CreateLabel("00:00.00", "lbl-timer", 22f, true);
+            _timerLabel.style.flexShrink = 0f;
+            _movesLabel = Theme.CreateLabel("0 moves", "lbl-moves", 12f, false, Theme.TextSecondary);
             _statusLabel = Theme.CreateLabel("Ready", "lbl-status", 12f, true, Theme.SurfaceButtonAccent);
 
             var rightMeta = new VisualElement();
             rightMeta.style.alignItems = Align.FlexEnd;
+            rightMeta.style.flexShrink = 0f;
             rightMeta.Add(_statusLabel);
             rightMeta.Add(_movesLabel);
 
@@ -84,26 +92,37 @@ namespace RubiksCubeTrainer.UI
             topRow.Add(rightMeta);
             header.Add(topRow);
 
-            _scrambleLabel = Theme.CreateLabel("Tap New Scramble to begin", "lbl-scramble", 12f, false, Theme.TextSecondary);
-            _scrambleLabel.style.marginTop = 4f;
+            _scrambleLabel = Theme.CreateLabel("Tap New Scramble to begin", "lbl-scramble", 11f, false, Theme.TextSecondary);
+            _scrambleLabel.style.marginTop = 2f;
+            _scrambleLabel.style.flexShrink = 0f;
             header.Add(_scrambleLabel);
 
-            var btnRow = new VisualElement();
-            btnRow.style.flexDirection = FlexDirection.Row;
-            btnRow.style.justifyContent = Justify.SpaceBetween;
-            btnRow.style.marginTop = 6f;
+            _btnRow = new VisualElement();
+            _btnRow.style.flexDirection = FlexDirection.Row;
+            _btnRow.style.flexWrap = Wrap.Wrap;
+            _btnRow.style.justifyContent = Justify.SpaceBetween;
+            _btnRow.style.flexShrink = 0f;
+            _btnRow.style.marginTop = 4f;
 
-            Button scrambleBtn = Theme.CreateButton("New Scramble", "btn-new-scramble", Theme.SurfaceButtonAccent, 38f);
+            Button menuBtn = Theme.CreateButton("Menu", "btn-pg-menu", Theme.SurfaceButton, 34f);
+            menuBtn.style.fontSize = 12f;
+            menuBtn.clicked += () => OnBackToMenu?.Invoke();
+
+            Button scrambleBtn = Theme.CreateButton("Scramble", "btn-new-scramble", Theme.SurfaceButtonAccent, 34f);
             scrambleBtn.style.flexGrow = 1f;
+            scrambleBtn.style.fontSize = 12f;
             scrambleBtn.clicked += () => _bootstrap?.PlaygroundNewScramble();
 
-            Button resetBtn = Theme.CreateButton("Reset", "btn-reset-cube", Theme.SurfaceButton, 38f);
+            Button resetBtn = Theme.CreateButton("Reset", "btn-reset-cube", Theme.SurfaceButton, 34f);
+            resetBtn.style.fontSize = 12f;
             resetBtn.clicked += () => _bootstrap?.PlaygroundReset();
 
-            Button resetViewBtn = Theme.CreateButton("View", "btn-reset-view", Theme.SurfaceButton, 38f);
+            Button resetViewBtn = Theme.CreateButton("View", "btn-reset-view", Theme.SurfaceButton, 34f);
+            resetViewBtn.style.fontSize = 12f;
             resetViewBtn.clicked += () => _bootstrap?.ResetView();
 
-            Button historyBtn = Theme.CreateButton("History", "btn-toggle-history", Theme.SurfaceButton, 38f);
+            Button historyBtn = Theme.CreateButton("History", "btn-toggle-history", Theme.SurfaceButton, 34f);
+            historyBtn.style.fontSize = 12f;
             historyBtn.clicked += () =>
             {
                 _historyOpen = !_historyOpen;
@@ -111,16 +130,13 @@ namespace RubiksCubeTrainer.UI
                 Refresh();
             };
 
-            Button menuBtn = Theme.CreateButton("Menu", "btn-pg-menu", Theme.SurfaceButton, 38f);
-            menuBtn.clicked += () => OnBackToMenu?.Invoke();
-
-            btnRow.Add(menuBtn);
-            btnRow.Add(scrambleBtn);
-            btnRow.Add(resetBtn);
-            btnRow.Add(resetViewBtn);
-            btnRow.Add(historyBtn);
-            header.Add(btnRow);
-            topArea.Add(header);
+            _btnRow.Add(menuBtn);
+            _btnRow.Add(scrambleBtn);
+            _btnRow.Add(resetBtn);
+            _btnRow.Add(resetViewBtn);
+            _btnRow.Add(historyBtn);
+            header.Add(_btnRow);
+            _topArea.Add(header);
 
             _historyPanel = new HistoryPanel();
             _historyPanel.OnCloseRequested += () =>
@@ -128,20 +144,35 @@ namespace RubiksCubeTrainer.UI
                 _historyOpen = false;
                 _historyPanel.SetVisible(false);
             };
-            topArea.Add(_historyPanel.Root);
+            _topArea.Add(_historyPanel.Root);
 
-            Root.Add(topArea);
+            Root.Add(_topArea);
 
-            // Transparent center spacer so orbit/pan/zoom drags hit 3D cube.
             var spacer = new VisualElement { name = "cube-viewport-spacer" };
             spacer.style.flexGrow = 1f;
+            spacer.style.minHeight = 140f;
+            spacer.style.minWidth = 140f;
             spacer.pickingMode = PickingMode.Ignore;
             Root.Add(spacer);
 
-            // Bottom move pad (strictly 18 outer-layer buttons in Playground).
             _movePad = new MovePadController();
             _movePad.OnMovePressed += move => _bootstrap?.RequestMove(move);
             Root.Add(_movePad.Root);
+        }
+
+        public void SetLayoutMode(bool isLandscape)
+        {
+            if (_isLandscape == isLandscape)
+            {
+                return;
+            }
+            _isLandscape = isLandscape;
+            Root.style.flexDirection = isLandscape ? FlexDirection.Row : FlexDirection.Column;
+            Root.style.alignItems = isLandscape ? Align.Center : Align.Stretch;
+            _topArea.style.width = isLandscape ? new Length(260f, LengthUnit.Pixel) : Length.Percent(100);
+            _topArea.style.alignSelf = isLandscape ? Align.Stretch : Align.Auto;
+            _movePad.SetLayoutMode(isLandscape);
+            _movePad.Root.style.alignSelf = isLandscape ? Align.Center : Align.Auto;
         }
 
         public void Refresh()
@@ -153,7 +184,7 @@ namespace RubiksCubeTrainer.UI
 
             PlaygroundSession p = _bootstrap.Playground;
             _timerLabel.text = PlaygroundSession.FormatElapsed(p.ElapsedMs);
-            _movesLabel.text = $"{p.MoveCount} moves";
+            _movesLabel.text = p.MoveCount == 1 ? "1 move" : $"{p.MoveCount} moves";
 
             switch (p.Status)
             {
@@ -176,7 +207,7 @@ namespace RubiksCubeTrainer.UI
             }
 
             _scrambleLabel.text = string.IsNullOrEmpty(p.CurrentScrambleNotation)
-                ? "Tap New Scramble to start a timed solve."
+                ? "Tap Scramble to start a timed solve."
                 : $"Scramble: {p.CurrentScrambleNotation}";
 
             string recovery = _bootstrap.SaveRepo?.RecoveryBannerMessage ?? string.Empty;

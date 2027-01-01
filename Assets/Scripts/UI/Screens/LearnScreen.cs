@@ -14,6 +14,7 @@ namespace RubiksCubeTrainer.UI
 
         private readonly VisualElement _catalogView;
         private readonly VisualElement _practiceView;
+        private readonly VisualElement _practiceTopArea;
 
         private readonly VisualElement _setTabsRow;
         private readonly TextField _searchField;
@@ -22,6 +23,7 @@ namespace RubiksCubeTrainer.UI
 
         private readonly Label _caseTitle;
         private readonly Label _caseDesc;
+        private readonly Button _detailsToggleBtn;
         private readonly Label _timerLabel;
         private readonly Label _statusLabel;
         private readonly Label _hintLabel;
@@ -34,6 +36,8 @@ namespace RubiksCubeTrainer.UI
         private string _activeSetId = "beginner";
         private string _activeStageFilter = string.Empty;
         private bool _historyOpen;
+        private bool _detailsExpanded;
+        private bool _isLandscape;
 
         public event Action OnBackToMenu;
 
@@ -57,6 +61,7 @@ namespace RubiksCubeTrainer.UI
             catHeader.style.flexDirection = FlexDirection.Row;
             catHeader.style.justifyContent = Justify.SpaceBetween;
             catHeader.style.alignItems = Align.Center;
+            catHeader.style.flexShrink = 0f;
             catHeader.style.marginBottom = 6f;
 
             catHeader.Add(Theme.CreateLabel("Learn Algorithms", "lbl-learn-title", 18f, true));
@@ -67,10 +72,12 @@ namespace RubiksCubeTrainer.UI
 
             _setTabsRow = new VisualElement { name = "learn-set-tabs" };
             _setTabsRow.style.flexDirection = FlexDirection.Row;
+            _setTabsRow.style.flexShrink = 0f;
             _setTabsRow.style.marginBottom = 6f;
             _catalogView.Add(_setTabsRow);
 
             _searchField = new TextField { name = "learn-search" };
+            _searchField.style.flexShrink = 0f;
             _searchField.style.marginBottom = 6f;
             _searchField.RegisterValueChangedCallback(_ => RefreshCatalogList());
             _catalogView.Add(_searchField);
@@ -78,6 +85,7 @@ namespace RubiksCubeTrainer.UI
             _stageChipsRow = new VisualElement { name = "learn-stage-chips" };
             _stageChipsRow.style.flexDirection = FlexDirection.Row;
             _stageChipsRow.style.flexWrap = Wrap.Wrap;
+            _stageChipsRow.style.flexShrink = 0f;
             _stageChipsRow.style.marginBottom = 6f;
             _catalogView.Add(_stageChipsRow);
 
@@ -95,22 +103,34 @@ namespace RubiksCubeTrainer.UI
             _practiceView.style.display = DisplayStyle.None;
             _practiceView.pickingMode = PickingMode.Ignore;
 
-            var topArea = new VisualElement();
-            topArea.style.flexDirection = FlexDirection.Column;
-            topArea.pickingMode = PickingMode.Ignore;
+            _practiceTopArea = new VisualElement { name = "learn-practice-top" };
+            _practiceTopArea.style.flexDirection = FlexDirection.Column;
+            _practiceTopArea.style.flexShrink = 0f;
+            _practiceTopArea.pickingMode = PickingMode.Ignore;
 
-            var card = new VisualElement();
+            var card = new VisualElement { name = "learn-practice-card" };
+            card.style.flexDirection = FlexDirection.Column;
+            card.style.flexShrink = 0f;
             Theme.ApplyCard(card);
+            card.style.paddingTop = 6f;
+            card.style.paddingBottom = 6f;
 
-            var topRow = new VisualElement();
+            var topRow = new VisualElement { name = "learn-top-row" };
             topRow.style.flexDirection = FlexDirection.Row;
             topRow.style.justifyContent = Justify.SpaceBetween;
             topRow.style.alignItems = Align.Center;
+            topRow.style.flexShrink = 0f;
+            topRow.style.marginBottom = 2f;
 
-            Button toCatalogBtn = Theme.CreateButton("Cases", "btn-learn-cases", Theme.SurfaceButton, 34f);
+            Button toCatalogBtn = Theme.CreateButton("Cases", "btn-learn-cases", Theme.SurfaceButton, 30f);
+            toCatalogBtn.style.fontSize = 12f;
             toCatalogBtn.clicked += ShowCatalog;
-            _timerLabel = Theme.CreateLabel("00:00.00", "lbl-learn-timer", 18f, true);
-            Button viewBtn = Theme.CreateButton("View", "btn-learn-view", Theme.SurfaceButton, 34f);
+
+            _timerLabel = Theme.CreateLabel("00:00.00", "lbl-learn-timer", 16f, true);
+            _timerLabel.style.flexShrink = 0f;
+
+            Button viewBtn = Theme.CreateButton("View", "btn-learn-view", Theme.SurfaceButton, 30f);
+            viewBtn.style.fontSize = 12f;
             viewBtn.clicked += () => _bootstrap?.ResetView();
 
             topRow.Add(toCatalogBtn);
@@ -118,42 +138,79 @@ namespace RubiksCubeTrainer.UI
             topRow.Add(viewBtn);
             card.Add(topRow);
 
-            _caseTitle = Theme.CreateLabel("Case", "lbl-case-title", 16f, true);
-            _caseTitle.style.marginTop = 4f;
-            _caseDesc = Theme.CreateLabel(string.Empty, "lbl-case-desc", 12f, false, Theme.TextSecondary);
-            _statusLabel = Theme.CreateLabel("Ready", "lbl-learn-status", 12f, true, Theme.SurfaceButtonAccent);
-            _algLabel = Theme.CreateLabel(string.Empty, "lbl-learn-alg", 12f, false, Theme.TextSecondary);
-            _hintLabel = Theme.CreateLabel(string.Empty, "lbl-learn-hint", 13f, true, Theme.SurfaceButtonHighlight);
-            _hintLabel.style.display = DisplayStyle.None;
+            var titleRow = new VisualElement();
+            titleRow.style.flexDirection = FlexDirection.Row;
+            titleRow.style.justifyContent = Justify.SpaceBetween;
+            titleRow.style.alignItems = Align.Center;
+            titleRow.style.flexShrink = 0f;
 
-            card.Add(_caseTitle);
+            _caseTitle = Theme.CreateLabel("Case", "lbl-case-title", 14f, true);
+            _caseTitle.style.flexGrow = 1f;
+            _caseTitle.style.flexShrink = 1f;
+
+            _detailsToggleBtn = Theme.CreateButton("Tip", "btn-learn-tip", Theme.SurfaceButton, 26f);
+            _detailsToggleBtn.style.fontSize = 11f;
+            _detailsToggleBtn.style.flexShrink = 0f;
+            _detailsToggleBtn.clicked += () =>
+            {
+                _detailsExpanded = !_detailsExpanded;
+                _caseDesc.style.display = _detailsExpanded ? DisplayStyle.Flex : DisplayStyle.None;
+                _detailsToggleBtn.text = _detailsExpanded ? "Hide" : "Tip";
+            };
+
+            titleRow.Add(_caseTitle);
+            titleRow.Add(_detailsToggleBtn);
+            card.Add(titleRow);
+
+            _caseDesc = Theme.CreateLabel(string.Empty, "lbl-case-desc", 11f, false, Theme.TextSecondary);
+            _caseDesc.style.display = DisplayStyle.None;
+            _caseDesc.style.marginTop = 2f;
+            _caseDesc.style.flexShrink = 0f;
+
+            _statusLabel = Theme.CreateLabel("Ready", "lbl-learn-status", 11f, true, Theme.SurfaceButtonAccent);
+            _statusLabel.style.flexShrink = 0f;
+
+            _algLabel = Theme.CreateLabel(string.Empty, "lbl-learn-alg", 11f, false, Theme.TextSecondary);
+            _algLabel.style.flexShrink = 0f;
+
+            _hintLabel = Theme.CreateLabel(string.Empty, "lbl-learn-hint", 12f, true, Theme.SurfaceButtonHighlight);
+            _hintLabel.style.display = DisplayStyle.None;
+            _hintLabel.style.flexShrink = 0f;
+
             card.Add(_caseDesc);
             card.Add(_statusLabel);
             card.Add(_algLabel);
             card.Add(_hintLabel);
 
-            _highlightToggle = new Toggle("Highlight relevant section?") { name = "toggle-highlight" };
+            _highlightToggle = new Toggle("Highlight section") { name = "toggle-highlight" };
             _highlightToggle.style.color = Theme.TextPrimary;
-            _highlightToggle.style.marginTop = 4f;
+            _highlightToggle.style.fontSize = 12f;
+            _highlightToggle.style.flexShrink = 0f;
+            _highlightToggle.style.marginTop = 2f;
             _highlightToggle.RegisterValueChangedCallback(evt => _bootstrap?.LearnSetHighlightEnabled(evt.newValue));
             card.Add(_highlightToggle);
 
-            var actionRow = new VisualElement();
+            var actionRow = new VisualElement { name = "learn-action-row" };
             actionRow.style.flexDirection = FlexDirection.Row;
             actionRow.style.flexWrap = Wrap.Wrap;
-            actionRow.style.marginTop = 6f;
+            actionRow.style.flexShrink = 0f;
+            actionRow.style.marginTop = 4f;
 
-            Button hintBtn = Theme.CreateButton("Reveal Next Step", "btn-reveal-hint", Theme.SurfaceButtonHighlight, 36f);
+            Button hintBtn = Theme.CreateButton("Hint", "btn-reveal-hint", Theme.SurfaceButtonHighlight, 32f);
             hintBtn.style.flexGrow = 1f;
+            hintBtn.style.fontSize = 12f;
             hintBtn.clicked += () => _bootstrap?.LearnRevealNextStep();
 
-            Button undoBtn = Theme.CreateButton("Undo Last", "btn-undo-last", Theme.SurfaceButton, 36f);
+            Button undoBtn = Theme.CreateButton("Undo", "btn-undo-last", Theme.SurfaceButton, 32f);
+            undoBtn.style.fontSize = 12f;
             undoBtn.clicked += () => _bootstrap?.LearnUndoLast();
 
-            Button resetBtn = Theme.CreateButton("Reset Case", "btn-reset-case", Theme.SurfaceButton, 36f);
+            Button resetBtn = Theme.CreateButton("Reset", "btn-reset-case", Theme.SurfaceButton, 32f);
+            resetBtn.style.fontSize = 12f;
             resetBtn.clicked += () => _bootstrap?.LearnResetCase();
 
-            Button histBtn = Theme.CreateButton("Stats", "btn-learn-history", Theme.SurfaceButton, 36f);
+            Button histBtn = Theme.CreateButton("Stats", "btn-learn-history", Theme.SurfaceButton, 32f);
+            histBtn.style.fontSize = 12f;
             histBtn.clicked += () =>
             {
                 _historyOpen = !_historyOpen;
@@ -161,7 +218,8 @@ namespace RubiksCubeTrainer.UI
                 RefreshPractice();
             };
 
-            _youtubeBtn = Theme.CreateButton("YouTube Walkthrough", "btn-youtube-link", Theme.SurfaceButtonDanger, 36f);
+            _youtubeBtn = Theme.CreateButton("YouTube", "btn-youtube-link", Theme.SurfaceButtonDanger, 32f);
+            _youtubeBtn.style.fontSize = 12f;
             _youtubeBtn.style.display = DisplayStyle.None;
             _youtubeBtn.clicked += () =>
             {
@@ -176,7 +234,7 @@ namespace RubiksCubeTrainer.UI
             actionRow.Add(_youtubeBtn);
             card.Add(actionRow);
 
-            topArea.Add(card);
+            _practiceTopArea.Add(card);
 
             _historyPanel = new HistoryPanel();
             _historyPanel.OnCloseRequested += () =>
@@ -184,11 +242,13 @@ namespace RubiksCubeTrainer.UI
                 _historyOpen = false;
                 _historyPanel.SetVisible(false);
             };
-            topArea.Add(_historyPanel.Root);
-            _practiceView.Add(topArea);
+            _practiceTopArea.Add(_historyPanel.Root);
+            _practiceView.Add(_practiceTopArea);
 
             var spacer = new VisualElement { name = "learn-cube-spacer" };
             spacer.style.flexGrow = 1f;
+            spacer.style.minHeight = 140f;
+            spacer.style.minWidth = 140f;
             spacer.pickingMode = PickingMode.Ignore;
             _practiceView.Add(spacer);
 
@@ -197,6 +257,21 @@ namespace RubiksCubeTrainer.UI
             _practiceView.Add(_movePad.Root);
 
             Root.Add(_practiceView);
+        }
+
+        public void SetLayoutMode(bool isLandscape)
+        {
+            if (_isLandscape == isLandscape)
+            {
+                return;
+            }
+            _isLandscape = isLandscape;
+            _practiceView.style.flexDirection = isLandscape ? FlexDirection.Row : FlexDirection.Column;
+            _practiceView.style.alignItems = isLandscape ? Align.Center : Align.Stretch;
+            _practiceTopArea.style.width = isLandscape ? new Length(260f, LengthUnit.Pixel) : Length.Percent(100);
+            _practiceTopArea.style.alignSelf = isLandscape ? Align.Stretch : Align.Auto;
+            _movePad.SetLayoutMode(isLandscape);
+            _movePad.Root.style.alignSelf = isLandscape ? Align.Center : Align.Auto;
         }
 
         public void OpenSet(string setId)
@@ -345,6 +420,9 @@ namespace RubiksCubeTrainer.UI
             _catalogView.style.display = DisplayStyle.None;
             _practiceView.style.display = DisplayStyle.Flex;
             _historyOpen = false;
+            _detailsExpanded = false;
+            _caseDesc.style.display = DisplayStyle.None;
+            _detailsToggleBtn.text = "Tip";
             _historyPanel.SetVisible(false);
 
             List<string> extras = AlgorithmCatalog.GetRequiredExtraControlGroups(entry);
@@ -374,24 +452,30 @@ namespace RubiksCubeTrainer.UI
             string guidance = _bootstrap?.SaveRepo?.Data?.preferences?.guidanceLevel ?? "Guided";
             if (guidance == "Minimal" && !l.UsedHint && !l.IsCompleted)
             {
-                _algLabel.text = "Algorithm hidden (tap Reveal Next Step for help)";
+                _algLabel.text = "Algorithm hidden (tap Hint for help)";
             }
             else
             {
-                _algLabel.text = $"Algorithm: {l.ActiveEntry.solutionMoves}";
+                _algLabel.text = $"Alg: {l.ActiveEntry.solutionMoves}";
             }
 
             if (l.IsCompleted)
             {
                 string hintTag = l.UsedHint ? "with hint" : "clean";
-                _statusLabel.text = $"Completed ({hintTag}) in {l.MoveCount} moves!";
+                string moveWord = l.MoveCount == 1 ? "move" : "moves";
+                _statusLabel.text = $"Completed ({hintTag}) in {l.MoveCount} {moveWord}!";
                 _statusLabel.style.color = Theme.SurfaceButtonSuccess;
                 _hintLabel.style.display = DisplayStyle.None;
                 _movePad.SetHighlightedMove(null);
             }
+            else if (l.OffPathOverflowed)
+            {
+                _statusLabel.text = "Off path limit (100) — press Reset";
+                _statusLabel.style.color = Theme.SurfaceButtonHighlight;
+            }
             else if (l.IsOffPath)
             {
-                _statusLabel.text = $"Off path ({l.OffPathCount}) — use Undo Last or Reveal Next Step";
+                _statusLabel.text = $"Off path ({l.OffPathCount}) — use Undo or Hint";
                 _statusLabel.style.color = Theme.SurfaceButtonHighlight;
             }
             else
@@ -412,7 +496,6 @@ namespace RubiksCubeTrainer.UI
                 _movePad.SetHighlightedMove(null);
             }
 
-            // Strictly hide YouTube button unless URL passes fail-closed allowlist.
             bool showYt = ExternalLinkHandler.CanOpen(l.ActiveEntry.youtubeUrl);
             _youtubeBtn.style.display = showYt ? DisplayStyle.Flex : DisplayStyle.None;
 

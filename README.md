@@ -29,8 +29,13 @@ UNITY="/Applications/Unity/Hub/Editor/6000.6.7f1/Unity.app/Contents/MacOS/Unity"
 "$UNITY" -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults /tmp/playmode.xml -logFile /tmp/playmode.log
 ```
 
-## Platform Note
-Android and iOS Unity PlaybackEngines are not installed on this development machine (`MacStandaloneSupport` and `WebGLSupport` only). Project settings are configured for portrait Android/iOS (`com.rubikscubetrainer.app`, safe-area aware, touch + mouse/trackpad fallback). Binary APK/Xcode builds remain a manual step once those Unity Hub modules are installed.
+## Platform & Mobile Build Setup
+- **Xcode 26.2** and **Android SDK/NDK/adb** are supported targets; portrait lock (`com.rubikscubetrainer.app`, Android min API 26, ARM64 IL2CPP, iOS 15.0) and safe-area responsive layout (portrait top/bottom + landscape left/right rails, `PanelSettings` `Expand` mode) are configured.
+- Install the Unity Hub PlaybackEngine modules for **6000.6.7f1** to enable APK/Xcode exports:
+  - **Unity Hub → Installs → 6000.6.7f1 → Add modules → Android Build Support & iOS Build Support**
+- Build entry points in `Assets/Scripts/Editor/MobileBuildScript.cs`:
+  - `RubiksCubeTrainer.Editor.MobileBuildScript.BuildAndroidApk`
+  - `RubiksCubeTrainer.Editor.MobileBuildScript.BuildIosXcode`
 
 ## YouTube Walkthrough Links
 `UrlAllowlistPolicy.Default` ships with an **empty verified allowlist** (zero fabricated/dead video IDs, zero search-query fallback URLs). The YouTube button stays hidden unless human-verified 11-character video IDs are added to the allowlist.

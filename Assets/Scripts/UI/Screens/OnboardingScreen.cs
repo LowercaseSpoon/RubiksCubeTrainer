@@ -56,6 +56,10 @@ namespace RubiksCubeTrainer.UI
             _previewLabel.style.marginBottom = 14f;
             card.Add(_previewLabel);
 
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.style.flexGrow = 1f;
+            scroll.Add(card);
+
             var btnRow = new VisualElement();
             btnRow.style.flexDirection = FlexDirection.Row;
             btnRow.style.justifyContent = Justify.SpaceBetween;
@@ -72,7 +76,7 @@ namespace RubiksCubeTrainer.UI
             btnRow.Add(startBtn);
             card.Add(btnRow);
 
-            Root.Add(card);
+            Root.Add(scroll);
             RebuildOptions();
         }
 
