@@ -120,6 +120,19 @@ namespace RubiksCubeTrainer.Tests.EditMode
                 Assert.IsFalse(view.IsAnimating);
                 Assert.AreEqual(snapExpected, view.State);
 
+                // ClearPendingQueue keeps active tween running while dropping queued follow-up moves.
+                CubeState qExpected = view.State.Clone();
+                MoveToken first = MoveNotationParser.ParseToken("R");
+                MoveToken extra = MoveNotationParser.ParseToken("U");
+                qExpected.Apply(first);
+                view.EnqueueMove(first);
+                view.EnqueueMove(extra);
+                Assert.AreEqual(1, view.QueuedMoveCount);
+                view.ClearPendingQueue();
+                Assert.AreEqual(0, view.QueuedMoveCount);
+                view.CompleteActiveAnimationNow();
+                Assert.AreEqual(qExpected, view.State);
+
                 // Cancel mid-animation leaves exact committed state and clean pivot.
                 view.EnqueueMove(MoveNotationParser.ParseToken("R"));
                 view.EnqueueMove(MoveNotationParser.ParseToken("U"));

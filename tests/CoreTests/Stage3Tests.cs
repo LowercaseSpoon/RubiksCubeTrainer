@@ -150,11 +150,15 @@ namespace RubiksCubeTrainer.CoreTests
                 session.NotifyUserMove(spam, cube);
             }
             TestAssert.Equal(LearnSession.MaxOffPathDepth, session.OffPathCount, "Off-path capped at 100");
+            TestAssert.True(session.OffPathOverflowed, "Overflow flag set past depth 100");
+            HintInfo overflowHint = session.RevealNextStep();
+            TestAssert.True(overflowHint.HasHint && overflowHint.IsRecovery && overflowHint.Message.Contains("Reset Case"), "Overflow hint directs user to Reset Case");
 
-            // Reset clears usedHint and off-path.
+            // Reset clears usedHint, off-path, and overflow flag.
             cube = session.ResetCase();
             TestAssert.False(session.UsedHint, "Reset clears usedHint");
             TestAssert.Equal(0, session.OffPathCount, "Reset clears off-path");
+            TestAssert.False(session.OffPathOverflowed, "Reset clears overflow flag");
 
             // Complete case cleanly and verify sticky usedHint when revealed once.
             session.RevealNextStep();

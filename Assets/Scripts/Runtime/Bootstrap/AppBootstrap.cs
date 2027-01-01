@@ -50,6 +50,7 @@ namespace RubiksCubeTrainer.Runtime
             Playground = new PlaygroundSession();
             Playground.OnSolveCompleted += record =>
             {
+                CubeView?.ClearPendingQueue();
                 SaveRepo.AddRecord(record);
                 OnStateChanged?.Invoke();
             };
@@ -57,6 +58,7 @@ namespace RubiksCubeTrainer.Runtime
             Learn = new LearnSession();
             Learn.OnAttemptCompleted += record =>
             {
+                CubeView?.ClearPendingQueue();
                 SaveRepo.AddRecord(record);
                 TurnArrow?.Hide();
                 UpdateLearnVisuals();
@@ -111,18 +113,22 @@ namespace RubiksCubeTrainer.Runtime
 
         public void HideLearnVisuals()
         {
+            CubeView?.CancelAnimationAndClearQueue();
             TurnArrow?.Hide();
             CubeView?.ClearHighlightMask();
         }
 
         public void SetLearnModeActive(bool learnActive)
         {
+            // Always cancel queued moves on any screen/mode transition so moves never leak.
+            CubeView?.CancelAnimationAndClearQueue();
+            TurnArrow?.Hide();
+
             if (IsLearnModeActive == learnActive)
             {
                 return;
             }
             IsLearnModeActive = learnActive;
-            TurnArrow?.Hide();
             if (!learnActive)
             {
                 CubeView?.ClearHighlightMask();
@@ -252,8 +258,22 @@ namespace RubiksCubeTrainer.Runtime
             HintInfo? hint = Learn.ActiveHint;
             if (hint.HasValue && hint.Value.HasHint && !Learn.IsCompleted)
             {
-                TurnArrow?.ShowMove(hint.Value.TargetMove);
-                CubeView.SetHighlightMask(hint.Value.LayerHighlightMask);
+                if (hint.Value.TargetMove.QuarterTurns != 0)
+                {
+                    TurnArrow?.ShowMove(hint.Value.TargetMove);
+                }
+                else
+                {
+                    TurnArrow?.Hide();
+                }
+                if (hint.Value.LayerHighlightMask != null)
+                {
+                    CubeView.SetHighlightMask(hint.Value.LayerHighlightMask);
+                }
+                else
+                {
+                    CubeView.ClearHighlightMask();
+                }
                 return;
             }
 

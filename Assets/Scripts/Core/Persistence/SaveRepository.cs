@@ -153,6 +153,10 @@ namespace RubiksCubeTrainer.Core
             {
                 _store.DeleteFile(SaveConstants.SaveFileName);
             }
+            if (_store.Exists(SaveConstants.SaveFileName + ".tmp"))
+            {
+                _store.DeleteFile(SaveConstants.SaveFileName + ".tmp");
+            }
 
             string[] backups = _store.ListFiles(CorruptPrefix);
             if (backups != null)
@@ -234,15 +238,58 @@ namespace RubiksCubeTrainer.Core
                 return new UserPreferencesDto();
             }
 
+            string skill = NormalizeSkill(raw.skillLevel);
+            string goal = NormalizeGoal(raw.learningGoal);
+            string guidance = NormalizeGuidance(raw.guidanceLevel);
+
             return new UserPreferencesDto
             {
                 hasCompletedOnboarding = raw.hasCompletedOnboarding,
-                skillLevel = string.IsNullOrEmpty(raw.skillLevel) ? "CompleteBeginner" : raw.skillLevel,
-                learningGoal = string.IsNullOrEmpty(raw.learningGoal) ? "SolveFirstCube" : raw.learningGoal,
+                skillLevel = skill,
+                learningGoal = goal,
                 recommendedSetId = NormalizeSetId(raw.recommendedSetId),
-                guidanceLevel = string.IsNullOrEmpty(raw.guidanceLevel) ? "Guided" : raw.guidanceLevel,
+                guidanceLevel = guidance,
                 highlightEnabled = raw.highlightEnabled
             };
+        }
+
+        private static string NormalizeSkill(string value)
+        {
+            switch (value)
+            {
+                case "IntermediateCFOP":
+                case "AdvancedCFOP":
+                case "CompleteBeginner":
+                    return value;
+                default:
+                    return "CompleteBeginner";
+            }
+        }
+
+        private static string NormalizeGoal(string value)
+        {
+            switch (value)
+            {
+                case "ImproveF2L":
+                case "LearnLastLayer":
+                case "SolveFirstCube":
+                    return value;
+                default:
+                    return "SolveFirstCube";
+            }
+        }
+
+        private static string NormalizeGuidance(string value)
+        {
+            switch (value)
+            {
+                case "Standard":
+                case "Minimal":
+                case "Guided":
+                    return value;
+                default:
+                    return "Guided";
+            }
         }
 
         private static PracticeRecordDto SanitizeRecord(PracticeRecordDto raw)

@@ -41,7 +41,8 @@ namespace RubiksCubeTrainer.Core
         public int ExpectedIndex { get; private set; }
         public int TotalSteps => _solution.Count;
         public int OffPathCount => _offPathMoves.Count;
-        public bool IsOffPath => _offPathMoves.Count > 0 && !IsCompleted;
+        public bool OffPathOverflowed { get; private set; }
+        public bool IsOffPath => (_offPathMoves.Count > 0 || OffPathOverflowed) && !IsCompleted;
         public bool UsedHint { get; private set; }
         public bool HighlightEnabled { get; set; } = true;
         public bool HasStartedTimer { get; private set; }
@@ -88,6 +89,7 @@ namespace RubiksCubeTrainer.Core
         private CubeState ResetAttemptInternal()
         {
             _offPathMoves.Clear();
+            OffPathOverflowed = false;
             ExpectedIndex = 0;
             UsedHint = false;
             HasStartedTimer = false;
@@ -137,8 +139,9 @@ namespace RubiksCubeTrainer.Core
                 }
                 else
                 {
-                    // Bounded stack invariant: do not grow past MaxOffPathDepth.
-                    // Replace top would lose recovery inverse; keep oldest-safe behavior by dropping oldest when full.
+                    // Bounded stack invariant: mark overflow explicitly so UI/hint guides user to Reset Case
+                    // instead of silently dropping the oldest move and soft-locking completion.
+                    OffPathOverflowed = true;
                     TrimBottomAndPush(move);
                 }
             }
@@ -156,6 +159,7 @@ namespace RubiksCubeTrainer.Core
             {
                 IsCompleted = true;
                 _offPathMoves.Clear();
+                OffPathOverflowed = false;
                 ActiveHint = null;
                 var record = new PracticeRecordDto
                 {
@@ -224,6 +228,16 @@ namespace RubiksCubeTrainer.Core
 
         private HintInfo ComputeNextHint()
         {
+            if (OffPathOverflowed)
+            {
+                return new HintInfo(
+                    hasHint: true,
+                    isRecovery: true,
+                    targetMove: default,
+                    message: "Off-path limit reached (100 moves) — press Reset Case to restart cleanly.",
+                    layerHighlightMask: null);
+            }
+
             if (_offPathMoves.Count > 0)
             {
                 MoveToken recovery = _offPathMoves.Peek().Inverse();

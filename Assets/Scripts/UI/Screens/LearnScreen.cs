@@ -404,7 +404,7 @@ namespace RubiksCubeTrainer.UI
             {
                 _hintLabel.text = l.ActiveHint.Value.Message;
                 _hintLabel.style.display = DisplayStyle.Flex;
-                _movePad.SetHighlightedMove(l.ActiveHint.Value.TargetMove);
+                _movePad.SetHighlightedMove(l.ActiveHint.Value.TargetMove.QuarterTurns != 0 ? l.ActiveHint.Value.TargetMove : (MoveToken?)null);
             }
             else
             {

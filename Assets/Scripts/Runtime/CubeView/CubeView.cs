@@ -92,6 +92,11 @@ namespace RubiksCubeTrainer.Runtime
             SnapVisualsToState();
         }
 
+        public void ClearPendingQueue()
+        {
+            _moveQueue.Clear();
+        }
+
         public void CancelAnimationAndClearQueue()
         {
             _moveQueue.Clear();

@@ -61,6 +61,8 @@ namespace RubiksCubeTrainer.Core
                 if (modeFilter != null && !string.Equals(r.mode, modeFilter, StringComparison.Ordinal)) continue;
                 if (caseIdFilter != null && !string.Equals(r.caseId, caseIdFilter, StringComparison.Ordinal)) continue;
                 long ms = Math.Max(0L, r.elapsedMs);
+                // Clamp individual records to prevent overflow when averaging tampered data.
+                if (ms > 86_400_000L * 365L) ms = 86_400_000L * 365L;
 
                 total++;
                 sum += ms;
