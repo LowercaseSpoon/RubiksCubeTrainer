@@ -426,8 +426,18 @@ namespace RubiksCubeTrainer.Runtime
 
         private void OnDestroy()
         {
-            if (_cubieMesh != null) Destroy(_cubieMesh);
-            if (_stickerMesh != null) Destroy(_stickerMesh);
+            if (_cubieMesh != null)
+            {
+                if (Application.isPlaying) Destroy(_cubieMesh);
+                else DestroyImmediate(_cubieMesh);
+                _cubieMesh = null;
+            }
+            if (_stickerMesh != null)
+            {
+                if (Application.isPlaying) Destroy(_stickerMesh);
+                else DestroyImmediate(_stickerMesh);
+                _stickerMesh = null;
+            }
         }
     }
 }

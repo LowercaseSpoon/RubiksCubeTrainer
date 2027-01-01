@@ -44,6 +44,7 @@ namespace RubiksCubeTrainer.CoreTests
             Stage2Tests.RegisterAll(Run);
             Stage3Tests.RegisterAll(Run);
             Stage4Tests.RegisterAll(Run);
+            Stage5Tests.RegisterAll(Run);
 
             Console.WriteLine($"Summary: {_passed} passed, {_failed} failed.");
             return _failed == 0 ? 0 : 1;

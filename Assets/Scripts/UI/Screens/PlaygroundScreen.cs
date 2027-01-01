@@ -19,6 +19,8 @@ namespace RubiksCubeTrainer.UI
         private readonly MovePadController _movePad;
         private bool _historyOpen;
 
+        public event System.Action OnBackToMenu;
+
         public PlaygroundScreen(AppBootstrap bootstrap)
         {
             _bootstrap = bootstrap;
@@ -109,6 +111,10 @@ namespace RubiksCubeTrainer.UI
                 Refresh();
             };
 
+            Button menuBtn = Theme.CreateButton("Menu", "btn-pg-menu", Theme.SurfaceButton, 38f);
+            menuBtn.clicked += () => OnBackToMenu?.Invoke();
+
+            btnRow.Add(menuBtn);
             btnRow.Add(scrambleBtn);
             btnRow.Add(resetBtn);
             btnRow.Add(resetViewBtn);

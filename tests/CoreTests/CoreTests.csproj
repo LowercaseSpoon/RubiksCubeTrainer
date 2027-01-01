@@ -14,5 +14,6 @@
     <Compile Include="Stage2Tests.cs" />
     <Compile Include="Stage3Tests.cs" />
     <Compile Include="Stage4Tests.cs" />
+    <Compile Include="Stage5Tests.cs" />
   </ItemGroup>
 </Project>

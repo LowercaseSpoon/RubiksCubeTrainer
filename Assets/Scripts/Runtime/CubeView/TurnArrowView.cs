@@ -51,7 +51,9 @@ namespace RubiksCubeTrainer.Runtime
         {
             if (_mesh != null)
             {
-                Destroy(_mesh);
+                if (Application.isPlaying) Destroy(_mesh);
+                else DestroyImmediate(_mesh);
+                _mesh = null;
             }
 
             MoveSpec spec = MoveDefinitions.GetSpec(move.Base);
@@ -128,7 +130,9 @@ namespace RubiksCubeTrainer.Runtime
         {
             if (_mesh != null)
             {
-                Destroy(_mesh);
+                if (Application.isPlaying) Destroy(_mesh);
+                else DestroyImmediate(_mesh);
+                _mesh = null;
             }
         }
     }

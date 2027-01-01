@@ -44,6 +44,10 @@ Thumbs.db
 tests/CoreTests/bin/
 tests/CoreTests/obj/
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Local offline staged InputSystem tarball (never commit 14MB binary)
 Packages/com.unity.inputsystem-*.tgz
 Packages/com.unity.inputsystem-*.tgz.meta

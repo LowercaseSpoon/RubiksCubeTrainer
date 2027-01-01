@@ -1,0 +1,24 @@
+{
+  "name": "RubiksCubeTrainer.Tests.PlayMode",
+  "rootNamespace": "RubiksCubeTrainer.Tests.PlayMode",
+  "references": [
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "RubiksCubeTrainer.Core",
+    "RubiksCubeTrainer.Runtime",
+    "RubiksCubeTrainer.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

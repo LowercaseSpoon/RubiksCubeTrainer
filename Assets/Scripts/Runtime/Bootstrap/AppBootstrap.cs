@@ -208,6 +208,23 @@ namespace RubiksCubeTrainer.Runtime
             OnStateChanged?.Invoke();
         }
 
+        public void SavePreferences(UserPreferencesDto prefs)
+        {
+            SaveRepo?.UpdatePreferences(prefs);
+            OnStateChanged?.Invoke();
+        }
+
+        public void ResetLocalData()
+        {
+            SaveRepo?.ResetLocalData();
+            TurnArrow?.Hide();
+            CubeView?.ClearHighlightMask();
+            Playground?.ResetToSolved();
+            CubeView?.ApplyImmediate(CubeState.CreateSolved());
+            IsLearnModeActive = false;
+            OnStateChanged?.Invoke();
+        }
+
         public void ResetView()
         {
             OrbitCamera?.ResetView();
