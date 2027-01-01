@@ -12,5 +12,6 @@
     <Compile Include="..\..\Assets\Scripts\Core\**\*.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Stage2Tests.cs" />
+    <Compile Include="Stage3Tests.cs" />
   </ItemGroup>
 </Project>

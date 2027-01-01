@@ -14,6 +14,12 @@ namespace RubiksCubeTrainer.Runtime
 
         public SaveRepository SaveRepo { get; private set; }
         public PlaygroundSession Playground { get; private set; }
+        public LearnSession Learn { get; private set; }
+        public AlgorithmCatalog Catalog { get; private set; }
+        public string CatalogLoadError { get; private set; } = string.Empty;
+        public TurnArrowView TurnArrow { get; private set; }
+
+        public bool IsLearnModeActive { get; private set; }
 
         public event Action OnStateChanged;
 
@@ -32,9 +38,13 @@ namespace RubiksCubeTrainer.Runtime
             }
             _initialized = true;
 
+            var serializer = new UnityJsonSerializer();
             string saveDir = string.IsNullOrEmpty(customSaveDir) ? Application.persistentDataPath : customSaveDir;
-            SaveRepo = new SaveRepository(new LocalFileStore(saveDir), new UnityJsonSerializer());
+            SaveRepo = new SaveRepository(new LocalFileStore(saveDir), serializer);
             SaveRepo.Load();
+
+            Catalog = CatalogLoader.LoadAllFromResources(serializer, out string loadErr);
+            CatalogLoadError = loadErr;
 
             Playground = new PlaygroundSession();
             Playground.OnSolveCompleted += record =>
@@ -43,14 +53,36 @@ namespace RubiksCubeTrainer.Runtime
                 OnStateChanged?.Invoke();
             };
 
+            Learn = new LearnSession();
+            Learn.OnAttemptCompleted += record =>
+            {
+                SaveRepo.AddRecord(record);
+                TurnArrow?.Hide();
+                UpdateLearnVisuals();
+                OnStateChanged?.Invoke();
+            };
+
             if (CubeView != null && VisualConfig != null)
             {
                 CubeView.Initialize(VisualConfig, CubeState.CreateSolved());
-                CubeView.OnMoveCommitted += _ =>
+                CubeView.OnMoveCommitted += move =>
                 {
-                    Playground.NotifyUserMove(CubeView.State);
+                    if (IsLearnModeActive)
+                    {
+                        Learn.NotifyUserMove(move, CubeView.State);
+                        UpdateLearnVisuals();
+                    }
+                    else
+                    {
+                        Playground.NotifyUserMove(CubeView.State);
+                    }
                     OnStateChanged?.Invoke();
                 };
+
+                var arrowGo = new GameObject("TurnArrow");
+                arrowGo.transform.SetParent(CubeView.transform, false);
+                TurnArrow = arrowGo.AddComponent<TurnArrowView>();
+                TurnArrow.Initialize(VisualConfig.ArrowMaterial);
             }
 
             if (OrbitCamera != null)
@@ -61,26 +93,49 @@ namespace RubiksCubeTrainer.Runtime
 
         private void Update()
         {
-            if (Playground != null && Playground.Status == PlaygroundState.Running)
+            float dt = Time.unscaledDeltaTime;
+            if (IsLearnModeActive)
             {
-                Playground.Tick(Time.unscaledDeltaTime);
+                Learn?.Tick(dt);
             }
+            else if (Playground != null && Playground.Status == PlaygroundState.Running)
+            {
+                Playground.Tick(dt);
+            }
+        }
+
+        public void SetLearnModeActive(bool learnActive)
+        {
+            if (IsLearnModeActive == learnActive)
+            {
+                return;
+            }
+            IsLearnModeActive = learnActive;
+            TurnArrow?.Hide();
+            if (!learnActive)
+            {
+                CubeView?.ClearHighlightMask();
+                CubeView?.ApplyImmediate(CubeState.CreateSolved());
+                Playground?.ResetToSolved();
+            }
+            else
+            {
+                UpdateLearnVisuals();
+            }
+            OnStateChanged?.Invoke();
         }
 
         public void RequestMove(MoveToken move)
         {
-            if (CubeView != null)
-            {
-                CubeView.EnqueueMove(move);
-            }
+            CubeView?.EnqueueMove(move);
         }
 
         public void PlaygroundNewScramble(System.Random rng = null)
         {
-            if (Playground == null || CubeView == null)
-            {
-                return;
-            }
+            if (Playground == null || CubeView == null) return;
+            IsLearnModeActive = false;
+            TurnArrow?.Hide();
+            CubeView.ClearHighlightMask();
             CubeState scrambled = Playground.StartNewScramble(ScrambleGenerator.DefaultLength, rng);
             CubeView.ApplyImmediate(scrambled);
             OnStateChanged?.Invoke();
@@ -88,13 +143,63 @@ namespace RubiksCubeTrainer.Runtime
 
         public void PlaygroundReset()
         {
-            if (Playground == null || CubeView == null)
-            {
-                return;
-            }
+            if (Playground == null || CubeView == null) return;
+            TurnArrow?.Hide();
+            CubeView.ClearHighlightMask();
             CubeState solved = Playground.ResetToSolved();
             CubeView.ApplyImmediate(solved);
             OnStateChanged?.Invoke();
+        }
+
+        public void LearnLoadCase(AlgorithmEntryDto entry)
+        {
+            if (Learn == null || CubeView == null || entry == null) return;
+            IsLearnModeActive = true;
+            bool defaultHighlight = SaveRepo?.Data?.preferences?.highlightEnabled ?? true;
+            CubeState setup = Learn.LoadCase(entry, defaultHighlight);
+            CubeView.ApplyImmediate(setup);
+            UpdateLearnVisuals();
+            OnStateChanged?.Invoke();
+        }
+
+        public void LearnResetCase()
+        {
+            if (Learn == null || CubeView == null) return;
+            CubeState setup = Learn.ResetCase();
+            CubeView.ApplyImmediate(setup);
+            TurnArrow?.Hide();
+            UpdateLearnVisuals();
+            OnStateChanged?.Invoke();
+        }
+
+        public void LearnSetHighlightEnabled(bool enabled)
+        {
+            if (Learn == null) return;
+            Learn.HighlightEnabled = enabled;
+            UpdateLearnVisuals();
+            OnStateChanged?.Invoke();
+        }
+
+        public void LearnRevealNextStep()
+        {
+            if (Learn == null) return;
+            Learn.RevealNextStep();
+            UpdateLearnVisuals();
+            OnStateChanged?.Invoke();
+        }
+
+        public void LearnUndoLast()
+        {
+            if (Learn == null || CubeView == null) return;
+            CubeView.CancelAnimationAndClearQueue();
+            if (Learn.TryUndoLast(out MoveToken inverse))
+            {
+                CubeState updated = CubeView.State.Clone();
+                updated.Apply(inverse);
+                CubeView.ApplyImmediate(updated);
+                UpdateLearnVisuals();
+                OnStateChanged?.Invoke();
+            }
         }
 
         public void DismissRecoveryBanner()
@@ -106,6 +211,33 @@ namespace RubiksCubeTrainer.Runtime
         public void ResetView()
         {
             OrbitCamera?.ResetView();
+        }
+
+        private void UpdateLearnVisuals()
+        {
+            if (CubeView == null || Learn == null || Learn.ActiveEntry == null)
+            {
+                TurnArrow?.Hide();
+                return;
+            }
+
+            HintInfo? hint = Learn.ActiveHint;
+            if (hint.HasValue && hint.Value.HasHint && !Learn.IsCompleted)
+            {
+                TurnArrow?.ShowMove(hint.Value.TargetMove);
+                CubeView.SetHighlightMask(hint.Value.LayerHighlightMask);
+                return;
+            }
+
+            TurnArrow?.Hide();
+            if (Learn.HighlightEnabled && !Learn.IsCompleted)
+            {
+                CubeView.SetHighlightMask(HighlightMasks.Build(Learn.ActiveEntry.highlightMode));
+            }
+            else
+            {
+                CubeView.ClearHighlightMask();
+            }
         }
     }
 }

@@ -42,6 +42,7 @@ namespace RubiksCubeTrainer.CoreTests
             Run("T-CORE-02: Notation parser rejects malformed tokens", TestInvalidNotation);
             Run("T-CORE-02: Outer18Moves completeness", TestOuter18Moves);
             Stage2Tests.RegisterAll(Run);
+            Stage3Tests.RegisterAll(Run);
 
             Console.WriteLine($"Summary: {_passed} passed, {_failed} failed.");
             return _failed == 0 ? 0 : 1;
