@@ -56,11 +56,12 @@ namespace RubiksCubeTrainer.UI
                 return;
             }
             _isLandscapeRail = isLandscapeRail;
-            Root.style.width = isLandscapeRail ? new Length(236f, LengthUnit.Pixel) : Length.Percent(100);
-            Root.style.paddingLeft = isLandscapeRail ? 8f : 6f;
-            Root.style.paddingRight = isLandscapeRail ? 8f : 6f;
+            Root.style.width = isLandscapeRail ? new Length(216f, LengthUnit.Pixel) : Length.Percent(100);
+            Root.style.paddingLeft = 6f;
+            Root.style.paddingRight = 6f;
             Root.style.paddingTop = 6f;
             Root.style.paddingBottom = 6f;
+            Root.style.overflow = Overflow.Hidden;
             RebuildOuterButtons(isLandscapeRail);
             SetHighlightedMove(_highlightedToken);
         }
@@ -117,10 +118,14 @@ namespace RubiksCubeTrainer.UI
                         string notation = tok.ToNotation();
                         Button btn = Theme.CreateButton(notation, $"btn-move-{notation}", Theme.SurfaceButton, btnHeight);
                         btn.style.flexGrow = 1f;
+                        btn.style.flexShrink = 1f;
                         btn.style.flexBasis = 0f;
-                        btn.style.fontSize = landscapeRail ? 14f : 13f;
-                        btn.style.paddingLeft = 4f;
-                        btn.style.paddingRight = 4f;
+                        btn.style.minWidth = 0f;
+                        btn.style.fontSize = landscapeRail ? 13f : 13f;
+                        btn.style.marginLeft = 2f;
+                        btn.style.marginRight = 2f;
+                        btn.style.paddingLeft = 2f;
+                        btn.style.paddingRight = 2f;
                         btn.clicked += () => OnMovePressed?.Invoke(tok);
                         _buttons[tok] = btn;
                         rowEl.Add(btn);

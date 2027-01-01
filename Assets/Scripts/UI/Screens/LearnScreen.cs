@@ -15,7 +15,8 @@ namespace RubiksCubeTrainer.UI
         private readonly VisualElement _catalogView;
         private readonly VisualElement _practiceView;
         private readonly VisualElement _practiceTopArea;
-
+        private readonly VisualElement _collapsibleBody;
+        private readonly Button _collapseBtn;
         private readonly VisualElement _setTabsRow;
         private readonly TextField _searchField;
         private readonly VisualElement _stageChipsRow;
@@ -37,6 +38,7 @@ namespace RubiksCubeTrainer.UI
         private string _activeStageFilter = string.Empty;
         private bool _historyOpen;
         private bool _detailsExpanded;
+        private bool _hudCollapsed;
         private bool _isLandscape;
 
         public event Action OnBackToMenu;
@@ -117,6 +119,7 @@ namespace RubiksCubeTrainer.UI
 
             var topRow = new VisualElement { name = "learn-top-row" };
             topRow.style.flexDirection = FlexDirection.Row;
+            topRow.style.flexWrap = Wrap.Wrap;
             topRow.style.justifyContent = Justify.SpaceBetween;
             topRow.style.alignItems = Align.Center;
             topRow.style.flexShrink = 0f;
@@ -130,13 +133,43 @@ namespace RubiksCubeTrainer.UI
             _timerLabel.style.flexShrink = 0f;
 
             Button viewBtn = Theme.CreateButton("View", "btn-learn-view", Theme.SurfaceButton, 30f);
-            viewBtn.style.fontSize = 12f;
+            viewBtn.style.fontSize = 11f;
             viewBtn.clicked += () => _bootstrap?.ResetView();
+
+            Button zoomOutBtn = Theme.CreateButton("-", "btn-learn-zoom-out", Theme.SurfaceButton, 30f);
+            zoomOutBtn.style.minWidth = 30f;
+            zoomOutBtn.style.fontSize = 14f;
+            zoomOutBtn.clicked += () => _bootstrap?.ZoomOut();
+
+            Button zoomInBtn = Theme.CreateButton("+", "btn-learn-zoom-in", Theme.SurfaceButton, 30f);
+            zoomInBtn.style.minWidth = 30f;
+            zoomInBtn.style.fontSize = 14f;
+            zoomInBtn.clicked += () => _bootstrap?.ZoomIn();
+
+            _collapseBtn = Theme.CreateButton("Hide", "btn-learn-collapse", Theme.SurfaceButton, 30f);
+            _collapseBtn.style.fontSize = 11f;
+            _collapseBtn.clicked += () =>
+            {
+                _hudCollapsed = !_hudCollapsed;
+                ApplyCollapseState();
+            };
+
+            var rightBtns = new VisualElement();
+            rightBtns.style.flexDirection = FlexDirection.Row;
+            rightBtns.style.flexShrink = 0f;
+            rightBtns.Add(zoomOutBtn);
+            rightBtns.Add(zoomInBtn);
+            rightBtns.Add(viewBtn);
+            rightBtns.Add(_collapseBtn);
 
             topRow.Add(toCatalogBtn);
             topRow.Add(_timerLabel);
-            topRow.Add(viewBtn);
+            topRow.Add(rightBtns);
             card.Add(topRow);
+
+            _collapsibleBody = new VisualElement { name = "learn-collapsible-body" };
+            _collapsibleBody.style.flexDirection = FlexDirection.Column;
+            _collapsibleBody.style.flexShrink = 0f;
 
             var titleRow = new VisualElement();
             titleRow.style.flexDirection = FlexDirection.Row;
@@ -160,7 +193,7 @@ namespace RubiksCubeTrainer.UI
 
             titleRow.Add(_caseTitle);
             titleRow.Add(_detailsToggleBtn);
-            card.Add(titleRow);
+            _collapsibleBody.Add(titleRow);
 
             _caseDesc = Theme.CreateLabel(string.Empty, "lbl-case-desc", 11f, false, Theme.TextSecondary);
             _caseDesc.style.display = DisplayStyle.None;
@@ -177,10 +210,10 @@ namespace RubiksCubeTrainer.UI
             _hintLabel.style.display = DisplayStyle.None;
             _hintLabel.style.flexShrink = 0f;
 
-            card.Add(_caseDesc);
-            card.Add(_statusLabel);
-            card.Add(_algLabel);
-            card.Add(_hintLabel);
+            _collapsibleBody.Add(_caseDesc);
+            _collapsibleBody.Add(_statusLabel);
+            _collapsibleBody.Add(_algLabel);
+            _collapsibleBody.Add(_hintLabel);
 
             _highlightToggle = new Toggle("Highlight section") { name = "toggle-highlight" };
             _highlightToggle.style.color = Theme.TextPrimary;
@@ -188,7 +221,7 @@ namespace RubiksCubeTrainer.UI
             _highlightToggle.style.flexShrink = 0f;
             _highlightToggle.style.marginTop = 2f;
             _highlightToggle.RegisterValueChangedCallback(evt => _bootstrap?.LearnSetHighlightEnabled(evt.newValue));
-            card.Add(_highlightToggle);
+            _collapsibleBody.Add(_highlightToggle);
 
             var actionRow = new VisualElement { name = "learn-action-row" };
             actionRow.style.flexDirection = FlexDirection.Row;
@@ -232,7 +265,8 @@ namespace RubiksCubeTrainer.UI
             actionRow.Add(resetBtn);
             actionRow.Add(histBtn);
             actionRow.Add(_youtubeBtn);
-            card.Add(actionRow);
+            _collapsibleBody.Add(actionRow);
+            card.Add(_collapsibleBody);
 
             _practiceTopArea.Add(card);
 
@@ -259,6 +293,20 @@ namespace RubiksCubeTrainer.UI
             Root.Add(_practiceView);
         }
 
+        private void ApplyCollapseState()
+        {
+            _collapsibleBody.style.display = _hudCollapsed ? DisplayStyle.None : DisplayStyle.Flex;
+            _collapseBtn.text = _hudCollapsed ? "Show" : "Hide";
+            if (_hudCollapsed)
+            {
+                _historyOpen = false;
+                _historyPanel.SetVisible(false);
+            }
+            _practiceTopArea.style.width = _isLandscape
+                ? (_hudCollapsed ? new Length(240f, LengthUnit.Pixel) : new Length(288f, LengthUnit.Pixel))
+                : Length.Percent(100);
+        }
+
         public void SetLayoutMode(bool isLandscape)
         {
             if (_isLandscape == isLandscape)
@@ -268,8 +316,8 @@ namespace RubiksCubeTrainer.UI
             _isLandscape = isLandscape;
             _practiceView.style.flexDirection = isLandscape ? FlexDirection.Row : FlexDirection.Column;
             _practiceView.style.alignItems = isLandscape ? Align.Center : Align.Stretch;
-            _practiceTopArea.style.width = isLandscape ? new Length(260f, LengthUnit.Pixel) : Length.Percent(100);
-            _practiceTopArea.style.alignSelf = isLandscape ? Align.Stretch : Align.Auto;
+            _practiceTopArea.style.alignSelf = isLandscape ? Align.FlexStart : Align.Auto;
+            ApplyCollapseState();
             _movePad.SetLayoutMode(isLandscape);
             _movePad.Root.style.alignSelf = isLandscape ? Align.Center : Align.Auto;
         }
@@ -421,6 +469,8 @@ namespace RubiksCubeTrainer.UI
             _practiceView.style.display = DisplayStyle.Flex;
             _historyOpen = false;
             _detailsExpanded = false;
+            _hudCollapsed = false;
+            ApplyCollapseState();
             _caseDesc.style.display = DisplayStyle.None;
             _detailsToggleBtn.text = "Tip";
             _historyPanel.SetVisible(false);

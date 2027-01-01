@@ -100,8 +100,23 @@ namespace RubiksCubeTrainer.Tests.EditMode
                 var mr = go.GetComponent<MeshRenderer>();
                 Assert.IsTrue(mr.enabled);
                 Assert.IsNotNull(go.GetComponent<MeshFilter>().sharedMesh);
-                arrow.ShowMove(MoveNotationParser.ParseToken("M'"));
-                Assert.IsTrue(mr.enabled);
+
+                // Every vertex across outer, slice, wide, and rotation moves must clear cube corner radius (~2.10).
+                string[] checkMoves = { "U", "U'", "U2", "D", "R", "R2", "L'", "F", "F2", "B'", "M'", "r", "x", "y'", "z2" };
+                foreach (string tok in checkMoves)
+                {
+                    MoveToken move = MoveNotationParser.ParseToken(tok);
+                    arrow.ShowMove(move);
+                    Vector3 axis = CubeView.ToUnityVector(MoveDefinitions.GetSpec(move.Base).Axis).normalized;
+                    Mesh m = go.GetComponent<MeshFilter>().sharedMesh;
+                    foreach (Vector3 v in m.vertices)
+                    {
+                        Vector3 perp = v - axis * Vector3.Dot(v, axis);
+                        Assert.GreaterOrEqual(perp.magnitude, 2.18f,
+                            $"Arrow vertex clips near cube corner for move {tok}: r={perp.magnitude}");
+                    }
+                }
+
                 arrow.Hide();
                 Assert.IsFalse(mr.enabled);
             }

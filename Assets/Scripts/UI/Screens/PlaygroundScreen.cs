@@ -18,8 +18,11 @@ namespace RubiksCubeTrainer.UI
         private readonly Label _recoveryLabel;
         private readonly HistoryPanel _historyPanel;
         private readonly MovePadController _movePad;
+        private readonly VisualElement _collapsibleBody;
+        private readonly Button _collapseBtn;
         private readonly VisualElement _btnRow;
         private bool _historyOpen;
+        private bool _hudCollapsed;
         private bool _isLandscape;
 
         public event System.Action OnBackToMenu;
@@ -73,6 +76,7 @@ namespace RubiksCubeTrainer.UI
 
             var topRow = new VisualElement();
             topRow.style.flexDirection = FlexDirection.Row;
+            topRow.style.flexWrap = Wrap.Wrap;
             topRow.style.justifyContent = Justify.SpaceBetween;
             topRow.style.alignItems = Align.Center;
             topRow.style.flexShrink = 0f;
@@ -88,14 +92,50 @@ namespace RubiksCubeTrainer.UI
             rightMeta.Add(_statusLabel);
             rightMeta.Add(_movesLabel);
 
+            var topRightRow = new VisualElement();
+            topRightRow.style.flexDirection = FlexDirection.Row;
+            topRightRow.style.alignItems = Align.Center;
+            topRightRow.style.flexShrink = 0f;
+
+            Button zoomOutBtn = Theme.CreateButton("-", "btn-pg-zoom-out", Theme.SurfaceButton, 30f);
+            zoomOutBtn.style.minWidth = 30f;
+            zoomOutBtn.style.fontSize = 14f;
+            zoomOutBtn.clicked += () => _bootstrap?.ZoomOut();
+
+            Button zoomInBtn = Theme.CreateButton("+", "btn-pg-zoom-in", Theme.SurfaceButton, 30f);
+            zoomInBtn.style.minWidth = 30f;
+            zoomInBtn.style.fontSize = 14f;
+            zoomInBtn.clicked += () => _bootstrap?.ZoomIn();
+
+            _collapseBtn = Theme.CreateButton("Hide", "btn-pg-collapse", Theme.SurfaceButton, 30f);
+            _collapseBtn.style.fontSize = 11f;
+            _collapseBtn.clicked += () =>
+            {
+                _hudCollapsed = !_hudCollapsed;
+                ApplyCollapseState();
+            };
+
+            topRightRow.Add(zoomOutBtn);
+            topRightRow.Add(zoomInBtn);
+            topRightRow.Add(_collapseBtn);
+
             topRow.Add(_timerLabel);
-            topRow.Add(rightMeta);
+            topRow.Add(topRightRow);
             header.Add(topRow);
+
+            _collapsibleBody = new VisualElement { name = "playground-collapsible-body" };
+            _collapsibleBody.style.flexDirection = FlexDirection.Column;
+            _collapsibleBody.style.flexShrink = 0f;
+
+            rightMeta.style.flexDirection = FlexDirection.Row;
+            rightMeta.style.justifyContent = Justify.SpaceBetween;
+            rightMeta.style.alignItems = Align.Center;
+            _collapsibleBody.Add(rightMeta);
 
             _scrambleLabel = Theme.CreateLabel("Tap New Scramble to begin", "lbl-scramble", 11f, false, Theme.TextSecondary);
             _scrambleLabel.style.marginTop = 2f;
             _scrambleLabel.style.flexShrink = 0f;
-            header.Add(_scrambleLabel);
+            _collapsibleBody.Add(_scrambleLabel);
 
             _btnRow = new VisualElement();
             _btnRow.style.flexDirection = FlexDirection.Row;
@@ -135,7 +175,8 @@ namespace RubiksCubeTrainer.UI
             _btnRow.Add(resetBtn);
             _btnRow.Add(resetViewBtn);
             _btnRow.Add(historyBtn);
-            header.Add(_btnRow);
+            _collapsibleBody.Add(_btnRow);
+            header.Add(_collapsibleBody);
             _topArea.Add(header);
 
             _historyPanel = new HistoryPanel();
@@ -160,6 +201,20 @@ namespace RubiksCubeTrainer.UI
             Root.Add(_movePad.Root);
         }
 
+        private void ApplyCollapseState()
+        {
+            _collapsibleBody.style.display = _hudCollapsed ? DisplayStyle.None : DisplayStyle.Flex;
+            _collapseBtn.text = _hudCollapsed ? "Show" : "Hide";
+            if (_hudCollapsed)
+            {
+                _historyOpen = false;
+                _historyPanel.SetVisible(false);
+            }
+            _topArea.style.width = _isLandscape
+                ? (_hudCollapsed ? new Length(240f, LengthUnit.Pixel) : new Length(288f, LengthUnit.Pixel))
+                : Length.Percent(100);
+        }
+
         public void SetLayoutMode(bool isLandscape)
         {
             if (_isLandscape == isLandscape)
@@ -169,8 +224,8 @@ namespace RubiksCubeTrainer.UI
             _isLandscape = isLandscape;
             Root.style.flexDirection = isLandscape ? FlexDirection.Row : FlexDirection.Column;
             Root.style.alignItems = isLandscape ? Align.Center : Align.Stretch;
-            _topArea.style.width = isLandscape ? new Length(260f, LengthUnit.Pixel) : Length.Percent(100);
-            _topArea.style.alignSelf = isLandscape ? Align.Stretch : Align.Auto;
+            _topArea.style.alignSelf = isLandscape ? Align.FlexStart : Align.Auto;
+            ApplyCollapseState();
             _movePad.SetLayoutMode(isLandscape);
             _movePad.Root.style.alignSelf = isLandscape ? Align.Center : Align.Auto;
         }
