@@ -231,12 +231,19 @@ namespace RubiksCubeTrainer.CoreTests
                 $"https://www.youtube.com/watch?v={validId}&v={validId}",
                 $"https://www.youtube.com/watch?v={validId}\n",
                 $"https://www.youtube.com/watch?v={validId}%0a",
-                $"https://www.youtube.com/../watch?v={validId}"
+                $"https://www.youtube.com/../watch?v={validId}",
+                $"https://www.youtube.com\\watch?v={validId}",
+                $"https://www.youtube.com/%2e%2e/watch?v={validId}",
+                $"https://www.youtube.com/watch%2fv={validId}"
             };
             foreach (string raw in rejected)
             {
                 TestAssert.False(policy.TryGetCanonicalUrl(raw, out _), $"Should reject: {raw}");
             }
+
+            // Constructor rejects trailing newline IDs via \A...\z anchor.
+            var newlinePolicy = new UrlAllowlistPolicy(new[] { validId + "\n" });
+            TestAssert.Equal(0, newlinePolicy.VerifiedCount, "Constructor rejects ID with trailing newline");
         }
     }
 }

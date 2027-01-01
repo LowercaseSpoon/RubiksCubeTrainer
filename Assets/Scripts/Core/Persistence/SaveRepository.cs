@@ -247,14 +247,19 @@ namespace RubiksCubeTrainer.Core
 
         private static PracticeRecordDto SanitizeRecord(PracticeRecordDto raw)
         {
+            string cid = string.IsNullOrEmpty(raw.caseId) ? "unknown" : raw.caseId;
+            if (cid.Length > 64) cid = cid.Substring(0, 64);
+            string ts = raw.timestampUtc ?? string.Empty;
+            if (ts.Length > 64) ts = ts.Substring(0, 64);
+
             return new PracticeRecordDto
             {
                 mode = raw.mode == "learn" ? "learn" : "playground",
-                caseId = string.IsNullOrEmpty(raw.caseId) ? "unknown" : raw.caseId,
+                caseId = cid,
                 elapsedMs = raw.elapsedMs < 0 ? 0L : raw.elapsedMs,
                 moveCount = raw.moveCount < 0 ? 0 : raw.moveCount,
                 usedHint = raw.usedHint,
-                timestampUtc = raw.timestampUtc ?? string.Empty
+                timestampUtc = ts
             };
         }
 

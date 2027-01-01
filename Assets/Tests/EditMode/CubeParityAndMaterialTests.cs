@@ -109,6 +109,17 @@ namespace RubiksCubeTrainer.Tests.EditMode
 
                 Assert.AreEqual(expected, view.State, "CubeView state diverged after 1,000 queued moves.");
 
+                // Single-move CompleteActiveAnimationNow snaps cleanly without drift.
+                CubeState snapExpected = view.State.Clone();
+                MoveToken snapMove = MoveNotationParser.ParseToken("F");
+                snapExpected.Apply(snapMove);
+                view.EnqueueMove(snapMove);
+                view.Tick(0.02f);
+                Assert.IsTrue(view.IsAnimating);
+                view.CompleteActiveAnimationNow();
+                Assert.IsFalse(view.IsAnimating);
+                Assert.AreEqual(snapExpected, view.State);
+
                 // Cancel mid-animation leaves exact committed state and clean pivot.
                 view.EnqueueMove(MoveNotationParser.ParseToken("R"));
                 view.EnqueueMove(MoveNotationParser.ParseToken("U"));

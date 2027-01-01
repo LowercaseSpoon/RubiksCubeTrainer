@@ -20,7 +20,7 @@
       "setId": "beginner",
       "stage": "WhiteCross",
       "name": "White Cross (Flipped Edge)",
-      "description": "When the white-green edge is flipped in place on F, use F' U' R U to orient and seat it.",
+      "description": "When the white-green edge is flipped in place on F, use R' F' U R to orient and seat it.",
       "goalType": "WhiteCross",
       "setupMoves": "R' U' F R",
       "solutionMoves": "R' F' U R",

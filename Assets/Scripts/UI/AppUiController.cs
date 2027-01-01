@@ -124,17 +124,10 @@ namespace RubiksCubeTrainer.UI
             if (_learn != null) _learn.Root.style.display = screen == AppScreen.Learn ? DisplayStyle.Flex : DisplayStyle.None;
             if (_settings != null) _settings.Root.style.display = screen == AppScreen.Settings ? DisplayStyle.Flex : DisplayStyle.None;
 
-            if (screen == AppScreen.Playground)
+            if (Bootstrap != null)
             {
-                Bootstrap?.SetLearnModeActive(false);
-            }
-            else if (screen == AppScreen.Learn)
-            {
-                Bootstrap?.SetLearnModeActive(true);
-            }
-            else
-            {
-                Bootstrap?.SetLearnModeActive(false);
+                Bootstrap.SetLearnModeActive(screen == AppScreen.Learn);
+                Bootstrap.IsTimerPaused = screen != AppScreen.Playground && screen != AppScreen.Learn;
             }
 
             RefreshActive();

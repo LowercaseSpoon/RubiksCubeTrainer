@@ -10,7 +10,7 @@ Mobile-first (portrait Android/iOS target settings) 3×3 Rubik's Cube learning a
 - `Assets/Resources/Algorithms/` — verified catalogs: `beginner.json` (7 LBL stages, 10 walkthroughs), `f2l.json` (41 cases), `oll.json` (57 cases), `pll.json` (21 cases).
 
 ## Color Scheme Note
-Uses the **physically valid Western WCA color scheme**: `Yellow=U (+Y)`, `White=D (-Y)`, `Green=F (-Z)`, `Blue=B (+Z)`, `Orange=R (+X)`, `Red=L (-X)`. All colors are isolated in `CubeColorPalette` and `SceneBuilder`.
+Uses the **physically valid Western WCA color scheme**: `Yellow=U (+Y)`, `White=D (-Y)`, `Green=F (-Z)`, `Blue=B (+Z)`, `Orange=R (+X)`, `Red=L (-X)`. Semantic face-to-color mapping lives in `CubeColorPalette`, sticker RGB values live in `SceneBuilder.BasePaletteColors`, and UI palette tokens live in `Assets/Scripts/UI/Theme.cs`.
 
 ## Verification Commands
 ```bash

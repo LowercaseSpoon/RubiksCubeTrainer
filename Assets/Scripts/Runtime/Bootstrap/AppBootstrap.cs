@@ -20,6 +20,7 @@ namespace RubiksCubeTrainer.Runtime
         public TurnArrowView TurnArrow { get; private set; }
 
         public bool IsLearnModeActive { get; private set; }
+        public bool IsTimerPaused { get; set; }
 
         public event Action OnStateChanged;
 
@@ -93,6 +94,10 @@ namespace RubiksCubeTrainer.Runtime
 
         private void Update()
         {
+            if (IsTimerPaused)
+            {
+                return;
+            }
             float dt = Time.unscaledDeltaTime;
             if (IsLearnModeActive)
             {
@@ -102,6 +107,12 @@ namespace RubiksCubeTrainer.Runtime
             {
                 Playground.Tick(dt);
             }
+        }
+
+        public void HideLearnVisuals()
+        {
+            TurnArrow?.Hide();
+            CubeView?.ClearHighlightMask();
         }
 
         public void SetLearnModeActive(bool learnActive)

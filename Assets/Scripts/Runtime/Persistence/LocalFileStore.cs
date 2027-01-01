@@ -95,6 +95,11 @@ namespace RubiksCubeTrainer.Runtime
 
         public string[] ListFiles(string prefix)
         {
+            if (string.IsNullOrEmpty(prefix) || prefix.Contains("..") ||
+                prefix.Contains("/") || prefix.Contains("\\") || prefix.IndexOf('\0') >= 0)
+            {
+                throw new ArgumentException($"Invalid file prefix: '{prefix}'", nameof(prefix));
+            }
             if (!Directory.Exists(_rootDir))
             {
                 return Array.Empty<string>();
@@ -117,16 +122,30 @@ namespace RubiksCubeTrainer.Runtime
             }
         }
 
-        private string Resolve(string fileName)
+        public string Resolve(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName) ||
+                fileName.IndexOf('\0') >= 0 ||
                 fileName.Contains("..") ||
                 fileName.Contains("/") ||
-                fileName.Contains("\\"))
+                fileName.Contains("\\") ||
+                Path.IsPathRooted(fileName) ||
+                (fileName.Length >= 2 && fileName[1] == ':'))
             {
                 throw new ArgumentException($"Invalid file name: '{fileName}'", nameof(fileName));
             }
-            return Path.Combine(_rootDir, fileName);
+
+            string fullRoot = Path.GetFullPath(_rootDir);
+            if (!fullRoot.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal))
+            {
+                fullRoot += Path.DirectorySeparatorChar;
+            }
+            string fullTarget = Path.GetFullPath(Path.Combine(fullRoot, fileName));
+            if (!fullTarget.StartsWith(fullRoot, StringComparison.Ordinal))
+            {
+                throw new ArgumentException($"Path escapes save directory: '{fileName}'", nameof(fileName));
+            }
+            return fullTarget;
         }
     }
 }

@@ -308,9 +308,9 @@ F2L_CASES = [
 
     # White on Top (17-24)
     ("f2l-17", "White on Top", "F2L 17", "Place corner over edge.", "R U2 R' U' R U R'"),
-    ("f2l-18", "White on Top", "F2L 18", "Place edge front, rotate.", "y' R' U2 R U R' U' R"),
+    ("f2l-18", "Corner in Slot", "F2L 18", "Corner in BL slot (white down), rotated insert.", "y' R' U2 R U R' U' R"),
     ("f2l-19", "White on Top", "F2L 19", "White up, edge right.", "U R U2 R' U R U' R'"),
-    ("f2l-20", "White on Top", "F2L 20", "White up, edge back.", "y' U' R' U2 R U' R' U R"),
+    ("f2l-20", "Corner in Slot", "F2L 20", "Corner in BL slot (white down), edge back.", "y' U' R' U2 R U' R' U R"),
     ("f2l-21", "White on Top", "F2L 21", "White up, far match.", "U2 R U R' U R U' R'"),
     ("f2l-22", "White on Top", "F2L 22", "Wide flip pair.", "r U' r' U2 r U r'"),
     ("f2l-23", "White on Top", "F2L 23", "Rotate & pair white up.", "U2 R2 U2 R' U' R U' R2"),
@@ -322,11 +322,11 @@ F2L_CASES = [
     ("f2l-27", "Corner in Slot", "F2L 27", "Oriented corner, bad edge.", "R U' R' U R U' R'"),
     ("f2l-28", "Corner in Slot", "F2L 28", "Corner twisted right.", "R U R' U' R U R'"),
     ("f2l-29", "Corner in Slot", "F2L 29", "Corner twisted front.", "R' F R F' U R U' R'"),
-    ("f2l-30", "Corner in Slot", "F2L 30", "Solved corner, edge flipped.", "R U R' U' R U R' U' R U R'"),
+    ("f2l-30", "Edge in Slot", "F2L 30", "Corner at UFR, edge in slot.", "R U R' U' R U R' U' R U R'"),
 
     # Edge in Slot (31-36)
     ("f2l-31", "Edge in Slot", "F2L 31", "Edge flipped, white up.", "U' R' F R F' R U' R'"),
-    ("f2l-32", "Edge in Slot", "F2L 32", "Edge solved, white up.", "R U R' U' R U2 R' U' R U R'"),
+    ("f2l-32", "Both in Slot", "F2L 32", "Corner in slot (white front), edge in slot.", "R U R' U' R U2 R' U' R U R'"),
     ("f2l-33", "Edge in Slot", "F2L 33", "Edge solved, white right.", "U' R U' R' U2 R U' R'"),
     ("f2l-34", "Edge in Slot", "F2L 34", "Edge solved, white front.", "U R U R' U2 R U R'"),
     ("f2l-35", "Edge in Slot", "F2L 35", "Edge flipped in slot, corner front.", "U2 R U' R' U' F' U' F"),
@@ -605,6 +605,10 @@ def verify_all():
             json.dump(payload, f, indent=2)
             f.write("\n")
         print(f"Wrote {path} ({len(entries)} entries)")
+
+    if "--check" in sys.argv:
+        print("ALL 119 CFOP CASES (41 F2L + 57 OLL + 21 PLL) VERIFIED (read-only --check)!")
+        return 0
 
     write_set("f2l", "F2L", "f2lFR", F2L_CASES)
     write_set("oll", "OLL", "topFace", OLL_CASES)

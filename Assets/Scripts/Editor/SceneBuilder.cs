@@ -87,6 +87,11 @@ namespace RubiksCubeTrainer.Editor
 
             Material arrowMat = CreateOrUpdateMaterial(
                 MaterialsDir + "/ArrowUnlit.mat", unlitShader, new Color(1.0f, 0.80f, 0.14f, 1f), 0f, false, Color.black);
+            if (arrowMat.HasProperty("_Cull"))
+            {
+                arrowMat.SetFloat("_Cull", 0f); // Double-sided so turn arrows stay visible from any orbit angle.
+                EditorUtility.SetDirty(arrowMat);
+            }
 
             var litMats = new Material[6];
             var dimMats = new Material[6];

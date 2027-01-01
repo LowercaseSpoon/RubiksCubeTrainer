@@ -21,18 +21,37 @@ namespace RubiksCubeTrainer.UI
 
     public static class SafeAreaHelper
     {
-        public static SafeAreaMargins ComputeMargins(Rect safeArea, float screenWidth, float screenHeight, float basePad = 10f)
+        public static SafeAreaMargins ComputeMargins(
+            Rect safeArea, float screenWidth, float screenHeight, float basePad = 10f)
         {
-            if (screenWidth <= 0f || screenHeight <= 0f)
+            return ComputeMargins(safeArea, screenWidth, screenHeight, screenWidth, screenHeight, basePad);
+        }
+
+        /// <summary>
+        /// Converts physical Screen.safeArea pixel insets into UI Toolkit panel layout units
+        /// (accounting for PanelSettings ScaleWithScreenSize on 2x/3x Retina mobile displays).
+        /// </summary>
+        public static SafeAreaMargins ComputeMargins(
+            Rect safeArea,
+            float screenWidth,
+            float screenHeight,
+            float panelWidth,
+            float panelHeight,
+            float basePad = 10f)
+        {
+            if (screenWidth <= 0f || screenHeight <= 0f || panelWidth <= 0f || panelHeight <= 0f)
             {
                 return new SafeAreaMargins(basePad, basePad, basePad, basePad);
             }
 
-            float left = Mathf.Max(0f, safeArea.xMin) + basePad;
-            float right = Mathf.Max(0f, screenWidth - safeArea.xMax) + basePad;
+            float scaleX = panelWidth / screenWidth;
+            float scaleY = panelHeight / screenHeight;
+
+            float left = Mathf.Max(0f, safeArea.xMin) * scaleX + basePad;
+            float right = Mathf.Max(0f, screenWidth - safeArea.xMax) * scaleX + basePad;
             // Screen.safeArea uses bottom-left origin; UI Toolkit paddingTop is from top.
-            float bottom = Mathf.Max(0f, safeArea.yMin) + basePad;
-            float top = Mathf.Max(0f, screenHeight - safeArea.yMax) + basePad;
+            float bottom = Mathf.Max(0f, safeArea.yMin) * scaleY + basePad;
+            float top = Mathf.Max(0f, screenHeight - safeArea.yMax) * scaleY + basePad;
 
             return new SafeAreaMargins(left, right, top, bottom);
         }
@@ -40,7 +59,17 @@ namespace RubiksCubeTrainer.UI
         public static void ApplyTo(VisualElement element, float basePad = 10f)
         {
             if (element == null) return;
-            SafeAreaMargins m = ComputeMargins(Screen.safeArea, Screen.width, Screen.height, basePad);
+            IPanel panel = element.panel;
+            float panelW = Screen.width;
+            float panelH = Screen.height;
+            if (panel != null && panel.visualTree != null &&
+                panel.visualTree.layout.width > 0f && panel.visualTree.layout.height > 0f)
+            {
+                panelW = panel.visualTree.layout.width;
+                panelH = panel.visualTree.layout.height;
+            }
+
+            SafeAreaMargins m = ComputeMargins(Screen.safeArea, Screen.width, Screen.height, panelW, panelH, basePad);
             element.style.paddingLeft = m.Left;
             element.style.paddingRight = m.Right;
             element.style.paddingTop = m.Top;

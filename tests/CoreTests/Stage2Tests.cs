@@ -222,6 +222,27 @@ namespace RubiksCubeTrainer.CoreTests
             string[] baks = store.ListFiles("save_v1.corrupt.");
             TestAssert.Equal(SaveConstants.MaxCorruptBackups, baks.Length, "Max 3 corrupt backups retained");
 
+            // Unsupported future schemaVersion triggers recovery.
+            clock = clock.AddSeconds(1);
+            store.Files[SaveConstants.SaveFileName] = Encoding.UTF8.GetBytes("{\"schemaVersion\":2,\"preferences\":{},\"records\":[]}");
+            repoReload.Load();
+            TestAssert.True(!string.IsNullOrEmpty(repoReload.RecoveryBannerMessage), "Banner set on unsupported schemaVersion");
+            TestAssert.Equal(1, repoReload.Data.schemaVersion, "Recovered schemaVersion is 1");
+
+            // Oversized caseId/timestampUtc strings are clamped to 64 chars.
+            repoReload.AddRecord(new PracticeRecordDto
+            {
+                mode = "learn",
+                caseId = new string('x', 200),
+                timestampUtc = new string('t', 200),
+                elapsedMs = -50,
+                moveCount = -3
+            });
+            TestAssert.Equal(64, repoReload.Data.records[0].caseId.Length, "caseId clamped to 64");
+            TestAssert.Equal(64, repoReload.Data.records[0].timestampUtc.Length, "timestampUtc clamped to 64");
+            TestAssert.Equal(0L, repoReload.Data.records[0].elapsedMs, "negative elapsedMs clamped to 0");
+            TestAssert.Equal(0, repoReload.Data.records[0].moveCount, "negative moveCount clamped to 0");
+
             // ResetLocalData removes save and backups.
             repoReload.ResetLocalData();
             TestAssert.False(store.Exists(SaveConstants.SaveFileName), "Save deleted on reset");

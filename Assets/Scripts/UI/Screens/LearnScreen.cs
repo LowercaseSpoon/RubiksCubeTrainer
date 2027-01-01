@@ -210,6 +210,11 @@ namespace RubiksCubeTrainer.UI
         {
             _catalogView.style.display = DisplayStyle.Flex;
             _practiceView.style.display = DisplayStyle.None;
+            if (_bootstrap != null)
+            {
+                _bootstrap.IsTimerPaused = true;
+                _bootstrap.HideLearnVisuals();
+            }
             RebuildSetTabs();
             RebuildStageChips();
             RefreshCatalogList();
@@ -345,7 +350,11 @@ namespace RubiksCubeTrainer.UI
             List<string> extras = AlgorithmCatalog.GetRequiredExtraControlGroups(entry);
             _movePad.SetContextualExtras(extras);
 
-            _bootstrap?.LearnLoadCase(entry);
+            if (_bootstrap != null)
+            {
+                _bootstrap.IsTimerPaused = false;
+                _bootstrap.LearnLoadCase(entry);
+            }
             RefreshPractice();
         }
 

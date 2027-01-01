@@ -93,12 +93,24 @@ namespace RubiksCubeTrainer.Runtime
                 {
                     int vi = i * 2;
                     int ti = i * 6;
-                    tris[ti + 0] = vi + 0;
-                    tris[ti + 1] = vi + 2;
-                    tris[ti + 2] = vi + 1;
-                    tris[ti + 3] = vi + 1;
-                    tris[ti + 4] = vi + 2;
-                    tris[ti + 5] = vi + 3;
+                    if (direction > 0f)
+                    {
+                        tris[ti + 0] = vi + 0;
+                        tris[ti + 1] = vi + 1;
+                        tris[ti + 2] = vi + 2;
+                        tris[ti + 3] = vi + 1;
+                        tris[ti + 4] = vi + 3;
+                        tris[ti + 5] = vi + 2;
+                    }
+                    else
+                    {
+                        tris[ti + 0] = vi + 0;
+                        tris[ti + 1] = vi + 2;
+                        tris[ti + 2] = vi + 1;
+                        tris[ti + 3] = vi + 1;
+                        tris[ti + 4] = vi + 2;
+                        tris[ti + 5] = vi + 3;
+                    }
                 }
             }
 
@@ -114,9 +126,18 @@ namespace RubiksCubeTrainer.Runtime
             verts[hb + 2] = headBase + endTangent * 0.36f;
 
             int headTri = segments * 6;
-            tris[headTri + 0] = hb + 0;
-            tris[headTri + 1] = hb + 2;
-            tris[headTri + 2] = hb + 1;
+            if (direction > 0f)
+            {
+                tris[headTri + 0] = hb + 0;
+                tris[headTri + 1] = hb + 1;
+                tris[headTri + 2] = hb + 2;
+            }
+            else
+            {
+                tris[headTri + 0] = hb + 0;
+                tris[headTri + 1] = hb + 2;
+                tris[headTri + 2] = hb + 1;
+            }
 
             _mesh = new Mesh { name = $"TurnArrow_{move.ToNotation()}" };
             _mesh.vertices = verts;

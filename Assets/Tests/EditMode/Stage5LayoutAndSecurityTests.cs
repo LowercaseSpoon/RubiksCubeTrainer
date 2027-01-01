@@ -34,6 +34,38 @@ namespace RubiksCubeTrainer.Tests.EditMode
         }
 
         [Test]
+        public void SafeAreaMargins_Portrait1170x2532Retina3x_ScalesToPanelUnits()
+        {
+            // Simulated 3x iPhone (1170x2532 physical, 390x844 panel units; 141px top / 102px bottom insets).
+            var safe = new Rect(0f, 102f, 1170f, 2532f - 141f - 102f);
+            SafeAreaMargins m = SafeAreaHelper.ComputeMargins(safe, 1170f, 2532f, 390f, 844f, 10f);
+
+            Assert.AreEqual(10f, m.Left, 1e-2f);
+            Assert.AreEqual(10f, m.Right, 1e-2f);
+            Assert.AreEqual(57f, m.Top, 1e-2f);    // 141 / 3 + 10
+            Assert.AreEqual(44f, m.Bottom, 1e-2f); // 102 / 3 + 10
+        }
+
+        [Test]
+        public void LocalFileStore_ResolveRejectsTraversalAndControlChars()
+        {
+            string tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "rct_res_" + System.Guid.NewGuid().ToString("N"));
+            try
+            {
+                var store = new LocalFileStore(tempDir);
+                string[] bad = { "", " ", "../evil.json", "sub/file.json", "a\\b.json", "bad\0name", "C:file.json", "/abs/path" };
+                foreach (string name in bad)
+                {
+                    Assert.Throws<System.ArgumentException>(() => store.Resolve(name), $"Should reject: '{name}'");
+                }
+            }
+            finally
+            {
+                if (System.IO.Directory.Exists(tempDir)) System.IO.Directory.Delete(tempDir, true);
+            }
+        }
+
+        [Test]
         public void ExternalLinkHandler_DefaultAllowlistRejectsAll()
         {
             Assert.IsFalse(ExternalLinkHandler.CanOpen("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));

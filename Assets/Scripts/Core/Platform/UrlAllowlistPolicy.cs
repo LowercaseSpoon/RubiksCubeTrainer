@@ -22,7 +22,7 @@ namespace RubiksCubeTrainer.Core
             "youtu.be"
         };
 
-        private static readonly Regex VideoIdRegex = new Regex("^[A-Za-z0-9_-]{11}$", RegexOptions.Compiled);
+        private static readonly Regex VideoIdRegex = new Regex(@"\A[A-Za-z0-9_-]{11}\z", RegexOptions.Compiled);
 
         private readonly HashSet<string> _verifiedVideoIds;
 
@@ -63,7 +63,8 @@ namespace RubiksCubeTrainer.Core
             // Reject encoded control chars/backslashes or path traversal before URI normalization.
             string lowerRaw = rawUrl.ToLowerInvariant();
             if (lowerRaw.Contains("%00") || lowerRaw.Contains("%0a") || lowerRaw.Contains("%0d") ||
-                lowerRaw.Contains("%5c") || rawUrl.Contains("..") || lowerRaw.Contains("%2e%2e"))
+                lowerRaw.Contains("%5c") || lowerRaw.Contains("%2f") || lowerRaw.Contains("%2e") ||
+                rawUrl.Contains("\\") || rawUrl.Contains(".."))
             {
                 return false;
             }
