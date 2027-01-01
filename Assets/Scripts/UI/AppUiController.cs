@@ -28,6 +28,7 @@ namespace RubiksCubeTrainer.UI
         private Rect _lastSafeArea;
         private int _lastW;
         private int _lastH;
+        private Vector2 _lastPanelSize;
 
         public AppScreen ActiveScreen => _activeScreen;
 
@@ -54,7 +55,11 @@ namespace RubiksCubeTrainer.UI
 
         private void Update()
         {
-            if (Screen.safeArea != _lastSafeArea || Screen.width != _lastW || Screen.height != _lastH)
+            Vector2 panelSize = GetCurrentPanelSize();
+            if (Screen.safeArea != _lastSafeArea ||
+                Screen.width != _lastW ||
+                Screen.height != _lastH ||
+                panelSize != _lastPanelSize)
             {
                 ApplySafeArea();
             }
@@ -144,12 +149,23 @@ namespace RubiksCubeTrainer.UI
             }
         }
 
+        private Vector2 GetCurrentPanelSize()
+        {
+            IPanel panel = UiDocument?.rootVisualElement?.panel;
+            if (panel != null && panel.visualTree != null)
+            {
+                return panel.visualTree.layout.size;
+            }
+            return Vector2.zero;
+        }
+
         private void ApplySafeArea()
         {
             if (UiDocument == null || UiDocument.rootVisualElement == null) return;
             _lastSafeArea = Screen.safeArea;
             _lastW = Screen.width;
             _lastH = Screen.height;
+            _lastPanelSize = GetCurrentPanelSize();
             SafeAreaHelper.ApplyTo(UiDocument.rootVisualElement, 10f);
         }
     }
